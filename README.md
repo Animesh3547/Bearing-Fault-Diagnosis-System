@@ -6,7 +6,7 @@
 
 **A forensic reliability audit of a "100% accurate" CWRU bearing spectrogram CNN — diagnosing coordinate memorization, preprocessing failure modes, physical CWRU → IMS domain shift, and direct-tensor GAP-CNN ablations.**
 
-> **Full Technical Report:** Read the complete 7-section audit with all tables, Grad-CAM maps, and Engineering Decision Record in **[docs/REPORT.md](docs/REPORT.md)**.
+> **Full Technical Report:** Read the complete failure-mode audit with all tables, Grad-CAM maps, and Engineering Decision Record in **[docs/REPORT.md](docs/REPORT.md)** or the typeset IEEE-style PDF **[docs/REPORT.pdf](docs/REPORT.pdf)** ([LaTeX source](docs/REPORT.tex)).
 
 ---
 
@@ -69,7 +69,7 @@ Raw signal inspection ([experiments/phase3_domain_shift.py](experiments/phase3_d
 
 ## 4. Engineering Decisions & Portfolio Arc (`BEAM` & `Hybrid Grey-Box`)
 
-Every major design choice in this audit is documented in full in [docs/REPORT.md](docs/REPORT.md#6-formal-engineering-decision-record-edr):
+Every major design choice in this audit is documented in full in [docs/REPORT.md](docs/REPORT.md#v-formal-engineering-decision-record-edr):
 
 1. **Abandon Matplotlib PNGs for Direct `float32` Tensors** — eliminates 8-bit quantization and auto-`clim` energy distortion while logging raw RMS in parallel.
 2. **Preserve Scarce Single-Rig Training Data (`21` CWRU Files)** — faithfully reflects industrial fault-data scarcity instead of masking failure modes behind multi-machine benchmarks.
@@ -134,7 +134,9 @@ Bearing-Fault-Diagnosis-System/
 ├── configs/
 │   └── cwru_split_manifest.json          # 29-file CWRU split & mat_key integrity manifest
 ├── docs/
-│   ├── REPORT.md                         # Full 7-section engineering failure-mode audit
+│   ├── REPORT.md                         # Full engineering failure-mode audit (Markdown)
+│   ├── REPORT.pdf                        # Typeset IEEE-style audit report (Tectonic PDF)
+│   ├── REPORT.tex                        # Synchronized LaTeX source for REPORT.pdf
 │   └── figures/
 │       ├── audit/                        # Curated Phase 2.5 & Phase 3 PNG figures
 │       ├── screenshots/                  # Dashboard & inference screenshots
@@ -162,12 +164,9 @@ Bearing-Fault-Diagnosis-System/
 │   ├── inference.py                      # Random sample test CLI
 │   ├── model.py                          # Legacy BearingCNN definition
 │   └── train.py                          # Legacy training entrypoint
-├── AGENTS.md / user.md                   # Engineering honesty, git & logging rules
-├── working.md                            # Append-only change & execution log
-├── result.md                             # Append-only verified metrics & audit log
 ├── requirements.txt                      # Verified Python dependencies
 ├── LICENSE                               # MIT License
-└── .gitignore                            # Excludes datasets/, outputs/, caches
+└── .gitignore                            # Excludes datasets/, outputs/, others/, caches, stray PDFs
 ```
 
 ## License

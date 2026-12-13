@@ -16,3 +16,8 @@ app/temp_spectrogram.png
 
 .streamlit/
 .ipynb_checkpoints/
+
+# Local governance, logs & non-published PDFs
+others/
+*.pdf
+!docs/REPORT.pdf
