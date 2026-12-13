@@ -104,11 +104,9 @@
   {\footnotesize\color{slategrey}
     \href{mailto:asofficial3547@gmail.com}{\texttt{asofficial3547@gmail.com}}
     \quad\textbullet\quad
-    \url{https://github.com/Animesh3547/Bearing-Fault-Diagnosis-System}
-    \quad\textbullet\quad
-    Branch: \texttt{main} (\texttt{4a0aed5}, \texttt{5820558}, \texttt{859beee}, \texttt{c224d18})
-    \quad\textbullet\quad
     2026-12-13\par
+    \vspace{0.4mm}
+    \url{https://github.com/Animesh3547/Bearing-Fault-Diagnosis-System}\par
   }
 \end{center}
 \vspace{2.0mm}
@@ -249,7 +247,7 @@ Grad-CAM over \texttt{features.4} (\texttt{conv2} post-ReLU) revealed locking on
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.95\textwidth, height=0.34\textheight, keepaspectratio]{figures/audit/phase2_5_gradcam_audit.png}
-  \caption{Grad-CAM (\texttt{features.4}) attribution across CWRU unseen $3\,\text{HP}$ test classes and IMS Bearings 3 \& 4 (`EARLY`, `MID`, `LATE`). The legacy model fires on stationary frequency ridges and misassigns IMS Bearing~4's $3.0$--$4.5\,\text{kHz}$ band to CWRU \texttt{inner} ($99.30\%$ confidence).}
+  \caption{Grad-CAM (\texttt{features.4}) attribution across CWRU unseen $3\,\text{HP}$ test classes and IMS Bearings 3 \& 4 (\texttt{EARLY}, \texttt{MID}, \texttt{LATE}). The legacy model fires on stationary frequency ridges and misassigns IMS Bearing~4's $3.0$--$4.5\,\text{kHz}$ band to CWRU \texttt{inner} ($99.30\%$ confidence).}
   \label{fig:gradcam}
 \end{figure}
 
@@ -331,7 +329,7 @@ Two controlled direct-tensor ablations incorporating standard physics-aware trai
   \item \textbf{Shared Direct Normalization \& Physics Augmentation:} Each $12{,}000$-sample window $x$ logs raw RMS $\sigma_{\text{raw}}$ externally while $x_{\text{norm}} = (x - \bar{x}) / \sigma_{\text{raw}}$ (returning $-1.0$ tensors when $\sigma_{\text{raw}} < 10^{-12}$). Training applies raw gain jitter ($\times 0.1$--$\times 10.0$), $\pm 10\%$ speed-warp time resampling, $5$--$20\,\text{dB}$ raw AWGN, and SpecAugment horizontal frequency masking ($p = 0.5$).
   \item \textbf{Ablation A (Direct \texttt{float32} Log-STFT + Physics Aug + \texttt{CompactGAPCNN}, $23{,}668$ params, $-99.44\%$):} STFT power $S_{xx}$ (\texttt{nperseg=256, noverlap=128}) is scaled relative to its window peak and clipped to $[-60.0, 0.0]\,\text{dB}$:
   \begin{equation}
-    D_{\text{rel}}(f, t) = \operatorname{clip}\!\left(10\log_{10}\!\left(\frac{S_{xx}(f,t)}{\max S_{xx} + 10^{-12}} + 10^{-12}\right),\; -60,\; 0\right), \qquad \tilde{X} = \frac{D_{\text{rel}} + 60}{30} - 1 \in [-1, 1]
+    D_{\text{rel}}(f, t) = \operatorname{clip}\!\left(10\log_{10}\!\left(\frac{S_{xx}(f,t)}{\max S_{xx} + 10^{-12}}\right),\; -60,\; 0\right), \qquad \tilde{X} = \frac{D_{\text{rel}} + 60}{30} - 1 \in [-1, 1]
   \end{equation}
   producing direct \texttt{float32} tensors ($1\times 129\times 92$) fed into $3$ \texttt{Conv2d-BN-ReLU-MaxPool} blocks ($1\!\rightarrow\!16\!\rightarrow\!32\!\rightarrow\!64$) $\rightarrow$ \texttt{AdaptiveAvgPool2d(1)} $\rightarrow$ \texttt{Dropout(0.2)} $\rightarrow$ \texttt{Linear(64, 4)}.
   \item \textbf{Ablation B (Direct \texttt{float32} Hilbert Envelope $0$--$600\,\text{Hz}$ + Physics Aug + \texttt{CompactGAPCNN}, $23{,}668$ params, $-99.44\%$):} Computes zero-mean squared analytic envelope $e(t) = |\mathcal{H}_{\text{a}}\{x_{\text{norm}}(t)\}|^2 - \overline{|\mathcal{H}_{\text{a}}\{x_{\text{norm}}\}|^2}$, extracts Envelope STFT (\texttt{nperseg=1024, noverlap=512}) kept strictly over $f \le 600\,\text{Hz}$ ($1\times 52\times 22$ \texttt{float32} tensor), applies identical relative-dB normalization, and trains the identical \texttt{CompactGAPCNN}.
@@ -413,7 +411,7 @@ Across the $30$ evenly spaced IMS \texttt{1st\_test} snapshots ($2{,}156$ total 
   \item \textbf{Retain Scarce Single-Rig Training Data ($21$ CWRU Files):} Kept the strict $21$-file CWRU split rather than masking low-data overfitting and synthetic EDM-slot bias behind larger multi-machine datasets, preserving realistic industrial scarcity.
   \item \textbf{Right-Size Capacity ($4.20\text{M} \rightarrow 23.7\text{k}$ Params via GAP + BatchNorm + Dropout):} Replaced \texttt{Flatten(32768)} $\rightarrow$ \texttt{Linear(128)} with \texttt{CompactGAPCNN} instead of deeper vision backbones (ResNet/ViT); removed dense coordinate memorization and lifted worst-shift accuracy ($38.46\% \rightarrow 85.19\%$) and worst-occlusion accuracy ($55.56\% \rightarrow 68.09\%$).
   \item \textbf{Standardize Physics-Aware Augmentation as Baseline \& Isolate Representations:} Treated raw gain jitter, $\pm 10\%$ speed-warp, $5$--$20\,\text{dB}$ AWGN, and SpecAugment as standard baseline hygiene across \textbf{Ablation~A} (Log-STFT) and \textbf{Ablation~B} (Hilbert Envelope) without claiming cross-machine transfer over a $1.90\times$--$2.29\times$ bearing-kinematic shift and $+15$--$22\,\text{dB}$ noise-floor gap.
-  \item \textbf{Stop at Diagnostic Audit --- Portfolio Bridge to BEAM \& Hybrid Grey-Box:} Halted supervised adaptation after Ablation~B; directly motivates \textbf{Project~2 (\texttt{BEAM})}, an unsupervised deterministic statistical-physics pipeline calibrated per asset, and guides \textbf{Project~3 (Hybrid Grey-Box)} combining signal-health/OOD gating, order-normalized envelopes, and lightweight ML.
+  \item \textbf{Stop at Diagnostic Audit --- Portfolio Bridge to \texttt{BEAM}:} Halted supervised cross-machine adaptation after Ablation~B; directly motivates \textbf{Project~2 (\texttt{BEAM})}, a deterministic unsupervised monitoring pipeline calibrated per asset using signal-integrity gating, PCA $T^2/Q$ detection, and Hilbert envelope attribution. Future research should pair upstream OOD/signal-health gating with order-normalized envelopes and calibrated anomaly residuals.
 \end{enumerate}
 
 \needspace{6\baselineskip}

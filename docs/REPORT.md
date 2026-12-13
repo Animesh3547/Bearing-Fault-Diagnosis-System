@@ -1,7 +1,7 @@
 # Bearing Fault Diagnosis CNN: Failure-Mode Audit, Cross-Machine Domain Shift, and Controlled Direct-Tensor Ablations
 
 **Author:** Animesh (Department of Mechanical Engineering, IIITDM Kurnool, India) | **Email:** [asofficial3547@gmail.com](mailto:asofficial3547@gmail.com)
-**Repository:** [Bearing-Fault-Diagnosis-System](https://github.com/Animesh3547/Bearing-Fault-Diagnosis-System) | **Branch:** `main` | **Reference Commits:** `4a0aed5` (Phase 2), `5820558` (Phase 2.5), `859beee` (Phase 3), `c224d18` (Phase 4) | **Date:** 2026-12-13
+**Repository:** [Bearing-Fault-Diagnosis-System](https://github.com/Animesh3547/Bearing-Fault-Diagnosis-System) | **Date:** 2026-12-13
 
 ---
 
@@ -124,7 +124,7 @@ With standard physics-aware augmentation enabled during training, two controlled
 
 - **Zero-Mean / Unit-RMS & Physics Augmentation (Shared Stage):** Each `12,000`-sample window $x$ logs raw RMS $\sigma_{\text{raw}}$ externally while normalizing $x_{\text{norm}} = (x - \bar{x}) / \sigma_{\text{raw}}$ (explicit zero-signal guard returning `-1.0` tensors when $\sigma_{\text{raw}} < 10^{-12}$). Training applies raw-signal gain jitter (`×0.1–×10.0`), `±10%` speed-warp resampling, `5–20 dB` raw AWGN, and SpecAugment horizontal frequency masking (`p = 0.5`).
 - **Ablation A (Direct `float32` Log-STFT + `CompactGAPCNN`, `23,668` params, `-99.44%`):** Computes STFT power $S_{xx}$ (`fs=12000, nperseg=256, noverlap=128`), converts to peak-relative dB clipped to `[-60.0, 0.0] dB`, and maps linearly to `[-1.0, 1.0]` as direct `(1, 129, 92)` `float32` tensors:
-  $$D_{\text{rel}}(f, t) = \operatorname{clip}\!\left(10\log_{10}\!\left(\frac{S_{xx}(f,t)}{\max S_{xx} + 10^{-12}} + 10^{-12}\right),\; -60,\; 0\right), \qquad \tilde{X} = \frac{D_{\text{rel}} + 60}{30} - 1 \in [-1, 1]$$
+  $$D_{\text{rel}}(f, t) = \operatorname{clip}\!\left(10\log_{10}\!\left(\frac{S_{xx}(f,t)}{\max S_{xx} + 10^{-12}}\right),\; -60,\; 0\right), \qquad \tilde{X} = \frac{D_{\text{rel}} + 60}{30} - 1 \in [-1, 1]$$
   fed into 3 `Conv2d-BN-ReLU-MaxPool` blocks (`1→16→32→64`) → `AdaptiveAvgPool2d(1)` → `Dropout(0.2)` → `Linear(64, 4)`.
 - **Ablation B (Direct `float32` Hilbert Envelope `0–600 Hz` + `CompactGAPCNN`, `23,668` params, `-99.44%`):** Computes zero-mean squared analytic envelope $e(t) = |\mathcal{H}_{\text{a}}\{x_{\text{norm}}(t)\}|^2 - \overline{|\mathcal{H}_{\text{a}}\{x_{\text{norm}}\}|^2}$, extracts Envelope STFT (`nperseg=1024, noverlap=512`) strictly below `f <= 600 Hz` (`1 × 52 × 22` `float32` tensor), applies identical relative-dB normalization, and trains the identical `CompactGAPCNN`.
 
@@ -173,9 +173,9 @@ Across the `30` evenly spaced IMS `1st_test` snapshots (`2,156` total files), ra
 4. **Enforce Physics-Aware Augmentation as Standard Baseline & Compare Representations:**
    - *Decision:* Treat raw gain jitter, `±10%` speed-warp, `5–20 dB` AWGN, and SpecAugment as baseline hygiene, comparing raw Log-STFT (**Ablation A**) cleanly against `0–600 Hz` Hilbert envelope spectra (**Ablation B**).
    - *Evidence:* Isolates how high-Hz STFT excels at `5 dB` SNR (`0.8918` MCC) and shift robustness (`85.19%`), whereas low-frequency Hilbert envelopes win extreme `0 dB` noise (`0.5823` MCC) while still failing across `1.90×–2.29×` kinematic bearing shifts.
-5. **Stop at Diagnostic Audit — Portfolio Bridge to BEAM & Hybrid Grey-Box:**
+5. **Stop at Diagnostic Audit — Portfolio Bridge to `BEAM`:**
    - *Decision:* Halt after Ablation B without adding supervised IMS fine-tuning or domain-adaptation hacks.
-   - *Rationale:* These verified failure modes motivate **Project 2 (`BEAM` — unsupervised deterministic physics/SPC monitoring)** calibrated on healthy baselines, and define the guardrails for **Project 3 (Hybrid Grey-Box)** uniting signal-health/OOD gating, order-normalized envelopes, and lightweight ML.
+   - *Rationale:* These verified failure modes directly motivate **Project 2 (`BEAM`)**, an unsupervised deterministic monitoring pipeline calibrated per asset using signal-integrity gating, PCA $T^2/Q$ detection, and Hilbert envelope attribution. Future research should pair upstream OOD/signal-health gating with order-normalized envelopes and calibrated anomaly residuals.
 
 ---
 

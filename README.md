@@ -1,12 +1,13 @@
 # Bearing Fault Diagnosis CNN: Failure-Mode Audit & Controlled Ablations
 
-[![Python](https://img.shields.io/badge/Python-3.10-blue)](requirements.txt)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.11%2B-red)](requirements.txt)
-[![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10-334E68?style=flat-square)](requirements.txt)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.11%2B-334E68?style=flat-square)](requirements.txt)
+[![License](https://img.shields.io/badge/License-MIT-334E68?style=flat-square)](LICENSE)
+[![Report](https://img.shields.io/badge/Report-Technical%20PDF-334E68?style=flat-square)](docs/REPORT.pdf)
 
 **A forensic reliability audit of a "100% accurate" CWRU bearing spectrogram CNN — diagnosing coordinate memorization, preprocessing failure modes, physical CWRU → IMS domain shift, and two controlled physics-augmented direct-tensor GAP-CNN ablations.**
 
-> **Full Technical Report:** Read the complete failure-mode audit with all verified tables, Grad-CAM maps, and Engineering Decision Record in **[docs/REPORT.md](docs/REPORT.md)** or the **`11`-page IEEE-formatted PDF [docs/REPORT.pdf](docs/REPORT.pdf)** ([LaTeX source](docs/REPORT.tex)).
+> **Full Technical Report:** Read the complete failure-mode audit with all verified tables, Grad-CAM maps, and Engineering Decision Record in **[docs/REPORT.md](docs/REPORT.md)** or the **11-page IEEE-formatted PDF [docs/REPORT.pdf](docs/REPORT.pdf)** ([LaTeX source](docs/REPORT.tex)).
 
 ---
 
@@ -16,11 +17,11 @@ The original `4.20M`-parameter 2D STFT-CNN (`models/bearing_cnn.pth`) achieved *
 
 | Model / Variant (`n = 117` CWRU 3 HP unless noted) | Params (`%` Cut) | Clean 3 HP Acc / MCC | Gain Flips (`0.01×→100×`) | Raw `5 dB` SNR MCC | Raw `0 dB` SNR MCC | Worst Shift Acc | OOD Noise `>0.80` Alarm |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Frozen Legacy (`BearingCNN`, PNG)** | `4,199,748` (`0%`) | **`100.00%` / `1.0000`** | `3 / 4` (`L1 = 1.5261`) | `0.9450` (`95.73%`) | `0.5511` (`55.56%`) | `38.46%` (`ECE 0.54`) | `100.0%` (`99.47%` conf) |
-| **Ablation A (`Log-STFT + Phys Aug`)** | **`23,668`** (`-99.44%`) | `92.88 ± 9.47%` / `0.9138` | **`0.0 / 4` (`L1 = 0.0000`)** | **`0.8918 ± 0.1228`** | `0.3379 ± 0.1396` | **`85.19 ± 9.88%`** | `100.0%` (`99.99%` conf) |
-| **Ablation B (`Hilbert Env + Phys Aug`)** | **`23,668`** (`-99.44%`) | `84.33 ± 6.33%` / `0.8158` | **`0.0 / 4` (`L1 = 0.0000`)** | `0.7495 ± 0.0450` | **`0.5823 ± 0.0350`** | `60.40 ± 6.78%` | `100.0%` (`99.94%` conf) |
+| **Frozen Legacy (`BearingCNN`, PNG)** | `4,199,748` (`0%`) | **100.00% / 1.0000** | `3 / 4` (`L1 = 1.5261`) | `0.9450` (`95.73%`) | `0.5511` (`55.56%`) | `38.46%` (`ECE 0.54`) | `100.0%` (`99.47%` conf) |
+| **Ablation A (`Log-STFT + Phys Aug`)** | **23,668** (`-99.44%`) | `92.88 ± 9.47%` / `0.9138` | **0.0 / 4** (`L1 = 0.0000`) | **0.8918 ± 0.1228** | `0.3379 ± 0.1396` | **85.19 ± 9.88%** | `100.0%` (`99.99%` conf) |
+| **Ablation B (`Hilbert Env + Phys Aug`)** | **23,668** (`-99.44%`) | `84.33 ± 6.33%` / `0.8158` | **0.0 / 4** (`L1 = 0.0000`) | `0.7495 ± 0.0450` | **0.5823 ± 0.0350** | `60.40 ± 6.78%` | `100.0%` (`99.94%` conf) |
 
-> **IMS Cross-Domain Reality Check & CWRU Synthetic-Dataset Bias:** CWRU's `100.00%` lab score comes from an artificially clean single-rig benchmark (stationary EDM-cut slots `0.007–0.021 in`, discrete loads, quiet `-90.46 dB` noise floor). Evaluated zero-shot on NASA/IMS run-to-failure bearings (`Rexnord ZA-2115`, natural subsurface spalling), the Frozen Legacy CNN scores **`0/30` target-fault matches** on both Bearing 3 (`inner`) and Bearing 4 (`ball`), while IMS shifts fault frequencies **`1.90×–2.29×`** higher in Hz and raises the broadband noise floor by **`+15.5 to +22.2 dB`**. Across the 30 IMS snapshots, simple physical **raw RMS** tracks degradation monotonically (Spearman $\rho = +0.8950$ B3, $+0.8318$ B4), whereas supervised CNNs misclassify healthy early files at `>90%` confidence—proving that dataset realism governs diagnostic validity far more than lab accuracy metrics.
+> **IMS Cross-Domain Reality Check & CWRU Synthetic-Dataset Bias:** CWRU's `100.00%` lab score comes from an artificially clean single-rig benchmark (stationary EDM-cut slots `0.007–0.021 in`, discrete loads, quiet `-90.46 dB` noise floor). Evaluated zero-shot on NASA/IMS run-to-failure bearings (`Rexnord ZA-2115`, natural subsurface spalling), the Frozen Legacy CNN scores **0/30 target-fault matches** on both Bearing 3 (`inner`) and Bearing 4 (`ball`), while IMS shifts fault frequencies **1.90×–2.29×** higher in Hz and raises the broadband noise floor by **+15.5 to +22.2 dB**. Across the 30 IMS snapshots, simple physical **raw RMS** tracks degradation monotonically (Spearman $\rho = +0.8950$ B3, $+0.8318$ B4), whereas supervised CNNs misclassify healthy early files at `>90%` confidence—proving that dataset realism governs diagnostic validity far more than lab accuracy metrics.
 
 <p align="center">
   <img src="docs/figures/audit/audit_pipeline_overview.png" width="100%" alt="End-to-End Audit and Direct-Tensor Ablation Architecture">
@@ -43,10 +44,10 @@ Before diagnosing the model, all 29 CWRU `.mat` files (`datasets/cwru/`) were lo
 
 Probing `models/bearing_cnn.pth` ([experiments/phase2_5_cnn_forensics.py](experiments/phase2_5_cnn_forensics.py)) exposed why `100.00%` CWRU accuracy did not generalize:
 
-- **99.87% Spatial Memorization Head:** `4,194,432` of `4,199,748` parameters sit in `classifier.1` (`Flatten(32768) → Linear(128)`), with `47/128` dead `fc1` neurons and a **`95.23×` frequency-to-time weight variance ratio** (`0.013739` vs. `0.000144`).
-- **Time-Scramble Invariance:** Permuting all 128 time columns across 5 seeds leaves accuracy at **`100.00% ± 0.00%`** (`MCC 1.0000`), while permuting frequency rows collapses accuracy to **`24.27% ± 9.06%`**.
-- **Single-Band & Shift Brittleness:** Occluding `1.5–3.0 kHz` drops accuracy by **`-44.44%`** (`outer` recall `0%`); shifting vertically by `-8 / -16 px` (`-375 / -750 Hz`) drops accuracy to **`38.46%`** at `92–94%` confidence (`ECE 0.54–0.57`).
-- **Gain-Scaling Flips & Closed-World OOD Hazard:** Scaling unseen CWRU test waveforms `0.01× → 100×` flips **`3/4`** class predictions (`L1 = 1.5261`) due to `log(Sxx + 1e-10)` + Matplotlib auto-`clim`. Dead sensors (`zeros`) predict `normal` (`98.28%`), `1000 Hz` sines predict `normal` (`100.00%`), and `20/20` Gaussian white-noise draws trigger `inner` fault alarms at `99.47%` mean confidence.
+- **99.87% Spatial Memorization Head:** `4,194,432` of `4,199,748` parameters sit in `classifier.1` (`Flatten(32768) → Linear(128)`), with `47/128` dead `fc1` neurons and a **95.23× frequency-to-time weight variance ratio** (`0.013739` vs. `0.000144`).
+- **Time-Scramble Invariance:** Permuting all 128 time columns across 5 seeds leaves accuracy at **100.00% ± 0.00%** (`MCC 1.0000`), while permuting frequency rows collapses accuracy to **24.27% ± 9.06%**.
+- **Single-Band & Shift Brittleness:** Occluding `1.5–3.0 kHz` drops accuracy by **-44.44%** (`outer` recall `0%`); shifting vertically by `-8 / -16 px` (`-375 / -750 Hz`) drops accuracy to **38.46%** at `92–94%` confidence (`ECE 0.54–0.57`).
+- **Gain-Scaling Flips & Closed-World OOD Hazard:** Scaling unseen CWRU test waveforms `0.01× → 100×` flips **3/4 class predictions** (`L1 = 1.5261`) due to `log(Sxx + 1e-10)` + Matplotlib auto-`clim`. Dead sensors (`zeros`) predict `normal` (`98.28%`), `1000 Hz` sines predict `normal` (`100.00%`), and `20/20` Gaussian white-noise draws trigger `inner` fault alarms at `99.47%` mean confidence.
 
 <p align="center">
   <img src="docs/figures/audit/phase2_5_internal_mechanics.png" width="49%" alt="Legacy CNN Internal Mechanics">
@@ -59,9 +60,9 @@ Probing `models/bearing_cnn.pth` ([experiments/phase2_5_cnn_forensics.py](experi
 
 Raw signal profiling ([experiments/phase3_domain_shift.py](experiments/phase3_domain_shift.py)) and 3-seed physics-augmented direct-tensor ablations ([experiments/phase3_ablations.py](experiments/phase3_ablations.py), seeds `[42, 123, 999]`, **zero PNG rendering**) established the physical domain gap and representation trade-offs:
 
-- **Kinematic & Noise-Floor Mismatch:** IMS Rexnord `ZA-2115` (`2000 RPM`, `20 kHz` native) shifts fault frequencies **`1.90×–2.29×`** higher in Hz than CWRU SKF `6205-2RS` (`BPFO: 236.3 vs. 103.4–107.4 Hz`; `BPFI: 297.0 vs. 156.1–162.2 Hz`), shifts spectral centroids `+724–852 Hz` upward, raises `4.5–6.0 kHz` energy share `25×–85×`, and raises the broadband noise floor by `+15.5 to +22.2 dB`.
-- **Ablation A (`Log-STFT + Phys Aug`, `23,668` params):** Replacing PNGs and `Flatten(32768)` with unit-RMS relative-dB `float32` tensors + `CompactGAPCNN` eliminated gain flips (**`3/4 → 0/4`**, `L1 = 0.0000`), lifted worst-shift accuracy (`38.46% → 85.19%`), and held `5 dB` raw-SNR MCC at **`0.8918`** (though heavy `±10%` speed-warp & `5–20 dB` AWGN increased clean seed variance: `92.88 ± 9.47%`).
-- **Ablation B (`Hilbert Env 0–600 Hz + Phys Aug`, `23,668` params):** Focusing on `0–600 Hz` squared Hilbert envelope spectra achieved the highest extreme-noise resilience (**`0.5823 MCC`** at `0 dB`), but struggled on near-Gaussian `3 HP` ball faults (`kurtosis = 2.997`, `84.33 ± 6.33%` clean) and cannot separate unmodulated sines from dead sensors without an RMS/health gate.
+- **Kinematic & Noise-Floor Mismatch:** IMS Rexnord `ZA-2115` (`2000 RPM`, `20 kHz` native) shifts fault frequencies **1.90×–2.29×** higher in Hz than CWRU SKF `6205-2RS` (`BPFO: 236.3 vs. 103.4–107.4 Hz`; `BPFI: 297.0 vs. 156.1–162.2 Hz`), shifts spectral centroids `+724–852 Hz` upward, raises `4.5–6.0 kHz` energy share `25×–85×`, and raises the broadband noise floor by `+15.5 to +22.2 dB`.
+- **Ablation A (`Log-STFT + Phys Aug`, `23,668` params):** Replacing PNGs and `Flatten(32768)` with unit-RMS relative-dB `float32` tensors + `CompactGAPCNN` eliminated gain flips (**3/4 → 0/4**, `L1 = 0.0000`), lifted worst-shift accuracy (`38.46% → 85.19%`), and held `5 dB` raw-SNR MCC at **0.8918** (though heavy `±10%` speed-warp & `5–20 dB` AWGN increased clean seed variance: `92.88 ± 9.47%`).
+- **Ablation B (`Hilbert Env 0–600 Hz + Phys Aug`, `23,668` params):** Focusing on `0–600 Hz` squared Hilbert envelope spectra achieved the highest extreme-noise resilience (**0.5823 MCC** at `0 dB`), but struggled on near-Gaussian `3 HP` ball faults (`kurtosis = 2.997`, `84.33 ± 6.33%` clean) and cannot separate unmodulated sines from dead sensors without an RMS/health gate.
 
 <p align="center">
   <img src="docs/figures/audit/phase3_domain_shift.png" width="49%" alt="CWRU vs IMS Physical Domain Shift">
@@ -70,7 +71,7 @@ Raw signal profiling ([experiments/phase3_domain_shift.py](experiments/phase3_do
 
 ---
 
-## 4. Engineering Decisions & Portfolio Arc (`BEAM` & `Hybrid Grey-Box`)
+## 4. Engineering Decisions & Portfolio Bridge
 
 Every major design choice is documented in full in [docs/REPORT.md](docs/REPORT.md#v-formal-engineering-decision-record-edr):
 
@@ -78,10 +79,9 @@ Every major design choice is documented in full in [docs/REPORT.md](docs/REPORT.
 2. **Preserve Scarce Single-Rig Training Data (`21` CWRU Files)** — faithfully exposes low-data overfitting and EDM-slot bias rather than masking failure behind multi-machine benchmarks.
 3. **Right-Size Capacity (`4.20M → 23.7k` via `CompactGAPCNN`)** — removes dense spatial coordinate lookup instead of scaling up vision backbones.
 4. **Standardize Physics-Aware Augmentation & Compare Representations** — isolates raw Log-STFT (**Ablation A**) vs. `0–600 Hz` Hilbert envelope (**Ablation B**) under identical hygiene without claiming cross-machine invariance.
-5. **Stop at Diagnostic Audit (Portfolio Bridge):**
+5. **Stop at Diagnostic Audit — Portfolio Bridge to [BEAM](https://github.com/Animesh3547/Tier3_PdM_System):**
    - **Project 1 (This Repo):** Empirical proof of why closed-world supervised 2D STFT-CNNs fail under physical shift, synthetic lab bias, and OOD noise.
-   - **Project 2 (`BEAM`):** Unsupervised deterministic physics/SPC baseline monitoring calibrated per asset without needing fault labels.
-   - **Project 3 (`Hybrid Grey-Box`):** Unites signal-health/OOD gating, order-normalized envelope physics, lightweight calibrated ML, and continuous health tracking.
+   - **Project 2 ([BEAM](https://github.com/Animesh3547/Tier3_PdM_System)):** Deterministic unsupervised vibration monitoring, PCA $T^2/Q$ anomaly detection, and Hilbert-envelope fault attribution calibrated per asset without needing fault labels. Future research combining upstream OOD/signal-health gating with order-normalized envelopes builds directly on these findings.
 
 ---
 
@@ -133,6 +133,9 @@ streamlit run app/streamlit_app.py
 
 ## 6. Repository Structure
 
+<details>
+<summary>Repository Structure</summary>
+
 ```text
 Bearing-Fault-Diagnosis-System/
 ├── app/
@@ -176,6 +179,12 @@ Bearing-Fault-Diagnosis-System/
 └── .gitignore                            # Excludes datasets/, outputs/, others/, caches, stray PDFs
 ```
 
+</details>
+
 ## License
 
 Licensed under the [MIT License](LICENSE).
+
+---
+
+**Author:** **Animesh** · B.Tech. Mechanical Engineering, IIITDM Kurnool · [asofficial3547@gmail.com](mailto:asofficial3547@gmail.com) · [github.com/Animesh3547/Bearing-Fault-Diagnosis-System](https://github.com/Animesh3547/Bearing-Fault-Diagnosis-System)
