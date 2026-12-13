@@ -1,13 +1,18 @@
 __pycache__/
 *.pyc
 venv/
+.venv/
 .env
 
-
-
+data/
 datasets/
+dataset/
+dataset_gray/
+dataset_medium/
+dataset_hard/
+data_external/
 outputs/
+app/temp_spectrogram.png
 
 .streamlit/
-
 .ipynb_checkpoints/

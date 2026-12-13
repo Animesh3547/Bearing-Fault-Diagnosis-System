@@ -1,0 +1,63 @@
+{
+  "dataset": "CWRU",
+  "sampling_rate_hz": 12000,
+  "window_size": 12000,
+  "step_size": 9000,
+  "nperseg": 256,
+  "noverlap": 128,
+  "expected_totals": {
+    "train": {
+      "files": 21,
+      "windows": 312,
+      "loads_hp": [0, 1, 2],
+      "per_class": {
+        "normal": 78,
+        "ball": 78,
+        "inner": 78,
+        "outer": 78
+      }
+    },
+    "test": {
+      "files": 8,
+      "windows": 117,
+      "loads_hp": [3],
+      "per_class": {
+        "normal": 26,
+        "ball": 26,
+        "inner": 26,
+        "outer": 39
+      }
+    }
+  },
+  "entries": [
+    {"split": "train", "class_name": "normal", "rel_path": "train/normal/Normal_0hp.mat", "mat_key": "X097_DE_time", "load_hp": 0, "fault_size_in": null, "used_length": 240000, "expected_windows": 26},
+    {"split": "train", "class_name": "normal", "rel_path": "train/normal/Normal_1hp.mat", "mat_key": "X098_DE_time", "load_hp": 1, "fault_size_in": null, "used_length": 240000, "expected_windows": 26},
+    {"split": "train", "class_name": "normal", "rel_path": "train/normal/Normal_2hp.mat", "mat_key": "X099_DE_time", "load_hp": 2, "fault_size_in": null, "used_length": 240000, "expected_windows": 26},
+    {"split": "train", "class_name": "ball", "rel_path": "train/ball/B007_0.mat", "mat_key": "X118_DE_time", "load_hp": 0, "fault_size_in": 0.007, "used_length": 120000, "expected_windows": 13},
+    {"split": "train", "class_name": "ball", "rel_path": "train/ball/B007_2.mat", "mat_key": "X120_DE_time", "load_hp": 2, "fault_size_in": 0.007, "used_length": 120000, "expected_windows": 13},
+    {"split": "train", "class_name": "ball", "rel_path": "train/ball/B014_0.mat", "mat_key": "X185_DE_time", "load_hp": 0, "fault_size_in": 0.014, "used_length": 120000, "expected_windows": 13},
+    {"split": "train", "class_name": "ball", "rel_path": "train/ball/B014_2.mat", "mat_key": "X187_DE_time", "load_hp": 2, "fault_size_in": 0.014, "used_length": 120000, "expected_windows": 13},
+    {"split": "train", "class_name": "ball", "rel_path": "train/ball/B021_0.mat", "mat_key": "X222_DE_time", "load_hp": 0, "fault_size_in": 0.021, "used_length": 120000, "expected_windows": 13},
+    {"split": "train", "class_name": "ball", "rel_path": "train/ball/B021_2.mat", "mat_key": "X224_DE_time", "load_hp": 2, "fault_size_in": 0.021, "used_length": 120000, "expected_windows": 13},
+    {"split": "train", "class_name": "inner", "rel_path": "train/inner/IR007_0.mat", "mat_key": "X105_DE_time", "load_hp": 0, "fault_size_in": 0.007, "used_length": 120000, "expected_windows": 13},
+    {"split": "train", "class_name": "inner", "rel_path": "train/inner/IR007_2.mat", "mat_key": "X107_DE_time", "load_hp": 2, "fault_size_in": 0.007, "used_length": 120000, "expected_windows": 13},
+    {"split": "train", "class_name": "inner", "rel_path": "train/inner/IR014_0.mat", "mat_key": "X169_DE_time", "load_hp": 0, "fault_size_in": 0.014, "used_length": 120000, "expected_windows": 13},
+    {"split": "train", "class_name": "inner", "rel_path": "train/inner/IR014_2.mat", "mat_key": "X171_DE_time", "load_hp": 2, "fault_size_in": 0.014, "used_length": 120000, "expected_windows": 13},
+    {"split": "train", "class_name": "inner", "rel_path": "train/inner/IR021_0.mat", "mat_key": "X209_DE_time", "load_hp": 0, "fault_size_in": 0.021, "used_length": 120000, "expected_windows": 13},
+    {"split": "train", "class_name": "inner", "rel_path": "train/inner/IR021_2.mat", "mat_key": "X211_DE_time", "load_hp": 2, "fault_size_in": 0.021, "used_length": 120000, "expected_windows": 13},
+    {"split": "train", "class_name": "outer", "rel_path": "train/outer/OR007@3_0.mat", "mat_key": "X144_DE_time", "load_hp": 0, "fault_size_in": 0.007, "used_length": 120000, "expected_windows": 13},
+    {"split": "train", "class_name": "outer", "rel_path": "train/outer/OR007@3_2.mat", "mat_key": "X146_DE_time", "load_hp": 2, "fault_size_in": 0.007, "used_length": 120000, "expected_windows": 13},
+    {"split": "train", "class_name": "outer", "rel_path": "train/outer/OR007@6_0.mat", "mat_key": "X130_DE_time", "load_hp": 0, "fault_size_in": 0.007, "used_length": 120000, "expected_windows": 13},
+    {"split": "train", "class_name": "outer", "rel_path": "train/outer/OR007@6_2.mat", "mat_key": "X132_DE_time", "load_hp": 2, "fault_size_in": 0.007, "used_length": 120000, "expected_windows": 13},
+    {"split": "train", "class_name": "outer", "rel_path": "train/outer/OR021@6_0.mat", "mat_key": "X234_DE_time", "load_hp": 0, "fault_size_in": 0.021, "used_length": 120000, "expected_windows": 13},
+    {"split": "train", "class_name": "outer", "rel_path": "train/outer/OR021@6_2.mat", "mat_key": "X236_DE_time", "load_hp": 2, "fault_size_in": 0.021, "used_length": 120000, "expected_windows": 13},
+    {"split": "test", "class_name": "normal", "rel_path": "test/normal/Normal_3hp.mat", "mat_key": "X100_DE_time", "load_hp": 3, "fault_size_in": null, "used_length": 240000, "expected_windows": 26},
+    {"split": "test", "class_name": "ball", "rel_path": "test/ball/B007_3.mat", "mat_key": "X121_DE_time", "load_hp": 3, "fault_size_in": 0.007, "used_length": 120000, "expected_windows": 13},
+    {"split": "test", "class_name": "ball", "rel_path": "test/ball/B021_3.mat", "mat_key": "X225_DE_time", "load_hp": 3, "fault_size_in": 0.021, "used_length": 120000, "expected_windows": 13},
+    {"split": "test", "class_name": "inner", "rel_path": "test/inner/IR007_3.mat", "mat_key": "X108_DE_time", "load_hp": 3, "fault_size_in": 0.007, "used_length": 120000, "expected_windows": 13},
+    {"split": "test", "class_name": "inner", "rel_path": "test/inner/IR021_3.mat", "mat_key": "X212_DE_time", "load_hp": 3, "fault_size_in": 0.021, "used_length": 120000, "expected_windows": 13},
+    {"split": "test", "class_name": "outer", "rel_path": "test/outer/OR007@3_3.mat", "mat_key": "X147_DE_time", "load_hp": 3, "fault_size_in": 0.007, "used_length": 120000, "expected_windows": 13},
+    {"split": "test", "class_name": "outer", "rel_path": "test/outer/OR007@6_3.mat", "mat_key": "X133_DE_time", "load_hp": 3, "fault_size_in": 0.007, "used_length": 120000, "expected_windows": 13},
+    {"split": "test", "class_name": "outer", "rel_path": "test/outer/OR021@6_3.mat", "mat_key": "X237_DE_time", "load_hp": 3, "fault_size_in": 0.021, "used_length": 120000, "expected_windows": 13}
+  ]
+}

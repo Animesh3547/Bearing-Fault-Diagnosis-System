@@ -1,84 +1,43 @@
 import os
-import torch
+from pathlib import Path
+import sys
+
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
 
 from PIL import Image
-
+import torch
 from torchvision import transforms
 
-# ==========================================
-# PATHS
-# ==========================================
+from src.config import CLASS_NAMES, MEDIUM_TEST_DIR, TEST_DIR
 
-input_base = "../dataset_gray/test"
-output_base = "../dataset_medium"
 
-classes = ["normal", "inner", "ball", "outer"]
+def generate_medium_dataset(
+    input_base: Path = Path(TEST_DIR),
+    output_base: Path = Path(MEDIUM_TEST_DIR),
+):
+    """Create Gaussian-noise perturbed test PNGs clamped to [0, 1]."""
+    transform = transforms.Compose([
+        transforms.ToTensor(),
+        transforms.Lambda(lambda x: x + 0.02 * torch.randn_like(x)),
+    ])
+    to_pil = transforms.ToPILImage()
 
-# ==========================================
-# CREATE OUTPUT DIRECTORIES
-# ==========================================
+    for cls in CLASS_NAMES:
+        in_folder = input_base / cls
+        out_folder = output_base / cls
+        out_folder.mkdir(parents=True, exist_ok=True)
 
-for cls in classes:
+        for file_name in sorted(os.listdir(in_folder)):
+            if not file_name.endswith(".png"):
+                continue
+            with Image.open(in_folder / file_name) as img:
+                tensor = torch.clamp(transform(img), 0.0, 1.0)
+            to_pil(tensor).save(out_folder / file_name)
 
-    os.makedirs(
-        os.path.join(output_base, cls),
-        exist_ok=True
-    )
+    print("\nMedium test dataset generated.")
 
-# ==========================================
-# TRANSFORM
-# ==========================================
 
-transform = transforms.Compose([
-
-    transforms.ToTensor(),
-
-    transforms.Lambda(
-        lambda x: x + 0.02 * torch.randn_like(x)
-    )
-])
-
-to_pil = transforms.ToPILImage()
-
-# ==========================================
-# PROCESS IMAGES
-# ==========================================
-
-for cls in classes:
-
-    input_folder = os.path.join(
-        input_base,
-        cls
-    )
-
-    output_folder = os.path.join(
-        output_base,
-        cls
-    )
-
-    for file_name in os.listdir(input_folder):
-
-        if not file_name.endswith(".png"):
-            continue
-
-        image_path = os.path.join(
-            input_folder,
-            file_name
-        )
-
-        image = Image.open(image_path)
-
-        tensor = transform(image)
-
-        tensor = torch.clamp(tensor, 0, 1)
-
-        noisy_image = to_pil(tensor)
-
-        save_path = os.path.join(
-            output_folder,
-            file_name
-        )
-
-        noisy_image.save(save_path)
-
-print("\nMedium test dataset generated.")
+if __name__ == "__main__":
+    generate_medium_dataset()

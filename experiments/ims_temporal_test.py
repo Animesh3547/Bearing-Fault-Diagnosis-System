@@ -1,230 +1,93 @@
+import argparse
 import os
+from pathlib import Path
+import sys
 
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+import matplotlib
+matplotlib.use("Agg")
+import numpy as np
 import torch
 
-from torchvision import transforms
+from src.config import CLASS_NAMES, IMS_1ST_TEST_DIR, MODEL_SAVE_PATH
+from src.dataloader import get_test_transform
+from src.ims_adapter import generate_ims_spectrogram
+from src.model import BearingCNN
 
-from model import BearingCNN
 
-from config import *
-
-from ims_adapter import (
-    generate_ims_spectrogram
-)
-
-# ==========================================
-# DEVICE
-# ==========================================
-
-device = torch.device("cpu")
-
-# ==========================================
-# LOAD MODEL
-# ==========================================
-
-model = BearingCNN().to(device)
-
-model.load_state_dict(
-    torch.load(
-        MODEL_SAVE_PATH,
-        map_location=device
-    )
-)
-
-model.eval()
-
-print("\nModel loaded.")
-
-# ==========================================
-# TRANSFORM
-# ==========================================
-
-transform = transforms.Compose([
-
-    transforms.Grayscale(
-        num_output_channels=1
-    ),
-
-    transforms.Resize(
-        (IMAGE_SIZE, IMAGE_SIZE)
-    ),
-
-    transforms.ToTensor(),
-
-    transforms.Normalize(
-        mean=[0.5],
-        std=[0.5]
-    )
-])
-
-# ==========================================
-# IMS DIRECTORY
-# ==========================================
-
-ims_dir = (
-    "../data_external/ims/1st_test"
-)
-
-all_files = sorted(
-    os.listdir(ims_dir)
-)
-
-# ==========================================
-# SELECT FILES
-# ==========================================
-
-early_files = all_files[:10]
-
-middle_start = len(all_files)//2
-
-middle_files = all_files[
-    middle_start:middle_start+10
-]
-
-late_files = all_files[-10:]
-
-# ==========================================
-# TEST FUNCTION
-# ==========================================
-
-def run_stage_test(
-    files,
-    stage_name,
-    channel,
-    expected_fault
+def run_ims_temporal_eval(
+    ims_dir: Path = IMS_1ST_TEST_DIR,
+    model_path: str = MODEL_SAVE_PATH,
+    num_samples: int = 30,
 ):
-
-    print("\n================================")
-    print(f"{stage_name} STAGE")
-    print(
-        f"Expected: {expected_fault}"
+    """Evaluate BearingCNN across evenly spaced IMS 1st_test files using true CLASS_NAMES."""
+    device = torch.device("cpu")
+    model = BearingCNN().to(device)
+    model.load_state_dict(
+        torch.load(model_path, map_location=device, weights_only=True)
     )
-    print("================================")
+    model.eval()
+    transform = get_test_transform()
 
-    for file_name in files:
+    all_files = sorted(os.listdir(ims_dir))
+    indices = np.linspace(0, len(all_files) - 1, num_samples, dtype=int).tolist()
+    stage_size = num_samples // 3
+    stages = [
+        ("EARLY", indices[:stage_size]),
+        ("MID", indices[stage_size : 2 * stage_size]),
+        ("LATE", indices[2 * stage_size :]),
+    ]
 
-        file_path = os.path.join(
-            ims_dir,
-            file_name
-        )
+    print(f"IMS directory: {ims_dir} (total files={len(all_files)}, sampled={len(indices)})")
+    print(f"True ImageFolder CLASS_NAMES order: {CLASS_NAMES}")
 
-        # ----------------------------------
-        # GENERATE SPECTROGRAM
-        # ----------------------------------
-
-        image = generate_ims_spectrogram(
-            file_path=file_path,
-            channel=channel
-        )
-
-        # ----------------------------------
-        # PREPROCESS
-        # ----------------------------------
-
-        tensor = transform(image)
-
-        tensor = tensor.unsqueeze(0)
-
-        tensor = tensor.to(device)
-
-        # ----------------------------------
-        # INFERENCE
-        # ----------------------------------
-
-        with torch.no_grad():
-
-            outputs = model(tensor)
-
-            probabilities = torch.softmax(
-                outputs,
-                dim=1
+    results = {}
+    for bearing_label, channel in [
+        ("IMS Bearing 3 (channel=4, inner-fault run)", 4),
+        ("IMS Bearing 4 (channel=6, ball-fault run)", 6),
+    ]:
+        print(f"\n=== {bearing_label} ===")
+        stage_summary = {}
+        for stage_name, stage_indices in stages:
+            counts = {cls: 0 for cls in CLASS_NAMES}
+            confidences = []
+            for idx in stage_indices:
+                file_path = ims_dir / all_files[idx]
+                image = generate_ims_spectrogram(file_path=file_path, channel=channel)
+                tensor = transform(image).unsqueeze(0).to(device)
+                with torch.no_grad():
+                    outputs = model(tensor)
+                    probs = torch.softmax(outputs, dim=1)
+                    conf, pred = torch.max(probs, dim=1)
+                pred_name = CLASS_NAMES[pred.item()]
+                counts[pred_name] += 1
+                confidences.append(conf.item() * 100.0)
+            mean_conf = float(np.mean(confidences))
+            stage_summary[stage_name] = {"counts": counts, "mean_conf": mean_conf}
+            print(
+                f"  {stage_name} ({all_files[stage_indices[0]]}..{all_files[stage_indices[-1]]}): "
+                f"counts={counts}, mean_conf={mean_conf:.2f}%"
             )
+        results[bearing_label] = stage_summary
 
-            confidence, predicted = torch.max(
-                probabilities,
-                1
-            )
+    return results
 
-        predicted_class = CLASS_NAMES[
-            predicted.item()
-        ]
 
-        confidence_score = (
-            confidence.item() * 100
-        )
+def main():
+    parser = argparse.ArgumentParser(description="Run IMS cross-domain temporal evaluation.")
+    parser.add_argument("--ims-dir", default=str(IMS_1ST_TEST_DIR))
+    parser.add_argument("--model-path", default=MODEL_SAVE_PATH)
+    parser.add_argument("--num-samples", type=int, default=30)
+    args = parser.parse_args()
+    run_ims_temporal_eval(
+        ims_dir=Path(args.ims_dir),
+        model_path=args.model_path,
+        num_samples=args.num_samples,
+    )
 
-        # ----------------------------------
-        # PRINT
-        # ----------------------------------
 
-        print(f"\nFile: {file_name}")
-
-        print(
-            f"Prediction: "
-            f"{predicted_class}"
-        )
-
-        print(
-            f"Confidence: "
-            f"{confidence_score:.2f}%"
-        )
-
-# ==========================================
-# BEARING 3 TEST
-# INNER-LIKE
-# ==========================================
-
-print("\n\n############################")
-print("IMS BEARING 3 ANALYSIS")
-print("############################")
-
-run_stage_test(
-    early_files,
-    "EARLY",
-    channel=4,
-    expected_fault="normal/healthy-ish"
-)
-
-run_stage_test(
-    middle_files,
-    "MIDDLE",
-    channel=4,
-    expected_fault="degrading"
-)
-
-run_stage_test(
-    late_files,
-    "LATE",
-    channel=4,
-    expected_fault="inner-like"
-)
-
-# ==========================================
-# BEARING 4 TEST
-# BALL-LIKE
-# ==========================================
-
-print("\n\n############################")
-print("IMS BEARING 4 ANALYSIS")
-print("############################")
-
-run_stage_test(
-    early_files,
-    "EARLY",
-    channel=6,
-    expected_fault="normal/healthy-ish"
-)
-
-run_stage_test(
-    middle_files,
-    "MIDDLE",
-    channel=6,
-    expected_fault="degrading"
-)
-
-run_stage_test(
-    late_files,
-    "LATE",
-    channel=6,
-    expected_fault="ball-like"
-)
+if __name__ == "__main__":
+    main()

@@ -1,104 +1,45 @@
 import os
+from pathlib import Path
+import sys
+
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from PIL import Image, ImageEnhance, ImageFilter
 import torch
-
-from PIL import Image, ImageFilter, ImageEnhance
-
 from torchvision import transforms
 
-# ==========================================
-# PATHS
-# ==========================================
+from src.config import CLASS_NAMES, HARD_TEST_DIR, TEST_DIR
 
-input_base = "../dataset_gray/test"
-output_base = "../dataset_hard"
 
-classes = ["normal", "inner", "ball", "outer"]
+def generate_hard_dataset(
+    input_base: Path = Path(TEST_DIR),
+    output_base: Path = Path(HARD_TEST_DIR),
+):
+    """Create blurred, contrast-reduced, noisy test PNGs clamped to [0, 1]."""
+    transform = transforms.Compose([
+        transforms.ToTensor(),
+        transforms.Lambda(lambda x: x + 0.06 * torch.randn_like(x)),
+    ])
+    to_pil = transforms.ToPILImage()
 
-# ==========================================
-# CREATE OUTPUT DIRECTORIES
-# ==========================================
+    for cls in CLASS_NAMES:
+        in_folder = input_base / cls
+        out_folder = output_base / cls
+        out_folder.mkdir(parents=True, exist_ok=True)
 
-for cls in classes:
+        for file_name in sorted(os.listdir(in_folder)):
+            if not file_name.endswith(".png"):
+                continue
+            with Image.open(in_folder / file_name) as img:
+                blurred = img.filter(ImageFilter.GaussianBlur(radius=1))
+                low_contrast = ImageEnhance.Contrast(blurred).enhance(0.7)
+                tensor = torch.clamp(transform(low_contrast), 0.0, 1.0)
+            to_pil(tensor).save(out_folder / file_name)
 
-    os.makedirs(
-        os.path.join(output_base, cls),
-        exist_ok=True
-    )
+    print("\nHard test dataset generated.")
 
-# ==========================================
-# NOISE TRANSFORM
-# ==========================================
 
-transform = transforms.Compose([
-
-    transforms.ToTensor(),
-
-    transforms.Lambda(
-        lambda x: x + 0.06 * torch.randn_like(x)
-    )
-])
-
-to_pil = transforms.ToPILImage()
-
-# ==========================================
-# PROCESS
-# ==========================================
-
-for cls in classes:
-
-    input_folder = os.path.join(
-        input_base,
-        cls
-    )
-
-    output_folder = os.path.join(
-        output_base,
-        cls
-    )
-
-    for file_name in os.listdir(input_folder):
-
-        if not file_name.endswith(".png"):
-            continue
-
-        image_path = os.path.join(
-            input_folder,
-            file_name
-        )
-
-        image = Image.open(image_path)
-
-        # ----------------------------------
-        # BLUR
-        # ----------------------------------
-
-        image = image.filter(
-            ImageFilter.GaussianBlur(radius=1)
-        )
-
-        # ----------------------------------
-        # CONTRAST REDUCTION
-        # ----------------------------------
-
-        enhancer = ImageEnhance.Contrast(image)
-
-        image = enhancer.enhance(0.7)
-
-        # ----------------------------------
-        # ADD NOISE
-        # ----------------------------------
-
-        tensor = transform(image)
-
-        tensor = torch.clamp(tensor, 0, 1)
-
-        hard_image = to_pil(tensor)
-
-        save_path = os.path.join(
-            output_folder,
-            file_name
-        )
-
-        hard_image.save(save_path)
-
-print("\nHard test dataset generated.")
+if __name__ == "__main__":
+    generate_hard_dataset()
