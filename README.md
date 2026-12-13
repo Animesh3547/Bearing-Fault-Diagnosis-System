@@ -4,24 +4,27 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.11%2B-red)](requirements.txt)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
-**A forensic reliability audit of a "100% accurate" CWRU bearing spectrogram CNN — diagnosing coordinate memorization, preprocessing failure modes, physical CWRU → IMS domain shift, and direct-tensor GAP-CNN ablations.**
+**A forensic reliability audit of a "100% accurate" CWRU bearing spectrogram CNN — diagnosing coordinate memorization, preprocessing failure modes, physical CWRU → IMS domain shift, and two controlled physics-augmented direct-tensor GAP-CNN ablations.**
 
-> **Full Technical Report:** Read the complete failure-mode audit with all tables, Grad-CAM maps, and Engineering Decision Record in **[docs/REPORT.md](docs/REPORT.md)** or the typeset IEEE-style PDF **[docs/REPORT.pdf](docs/REPORT.pdf)** ([LaTeX source](docs/REPORT.tex)).
+> **Full Technical Report:** Read the complete failure-mode audit with all verified tables, Grad-CAM maps, and Engineering Decision Record in **[docs/REPORT.md](docs/REPORT.md)** or the **`11`-page IEEE-formatted PDF [docs/REPORT.pdf](docs/REPORT.pdf)** ([LaTeX source](docs/REPORT.tex)).
 
 ---
 
 ## Executive Audit Summary
 
-The original `4.20M`-parameter 2D STFT-CNN (`models/bearing_cnn.pth`) achieved **100.00% accuracy** (`1.0000` MCC) on unseen `3 HP` CWRU test recordings, yet failed completely in zero-shot evaluation on University of Cincinnati IMS run-to-failure bearings (**0/30** correct target fault detections on both Bearing 3 and Bearing 4 at **91.39%–99.30%** mean softmax confidence). Forensic probing revealed that the legacy CNN ignored time-axis impact periodicity (**100.00% ± 0.00%** survival under full time-column scrambling) and operated as a 1D vertical rig-resonance brightness lookup table.
+The original `4.20M`-parameter 2D STFT-CNN (`models/bearing_cnn.pth`) achieved **100.00% accuracy** (`1.0000` MCC) on unseen `3 HP` CWRU test recordings (`n = 117`), yet relied on CWRU's fixed vertical rig resonances as a 1D frequency-band brightness lookup table (**100.00% ± 0.00%** survival under full time-column scrambling). Replacing Matplotlib PNG rendering with unit-RMS `float32` tensors, applying standard physics-aware augmentation, and shrinking capacity by **99.44%** (`23,668`-parameter `CompactGAPCNN`) eliminated gain-scaling flips (**3/4 → 0/4**) and vertical-shift collapse while exposing physical cross-machine boundaries:
 
-| Model / Variant | Params (`%` Cut) | CWRU 3 HP Clean (`n=117`) | Gain Flips (`0.01×→100×`) | Raw `0 dB` SNR MCC | Worst Shift Acc | Time-Perm Acc | OOD Noise `>0.80` Alarm | IMS Zero-Shot (`B3 GT inner` / `B4 GT ball`) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Frozen Legacy (`BearingCNN`, PNG)** | `4,199,748` (`0%`) | `100.00%` (`1.0000` MCC) | `3 / 4` (`L1 = 1.5261`) | `0.5511` (`55.56%`) | `38.46%` (`ECE 0.54`) | `100.00%` | `100.0%` (`99.47%`) | `B3: 0/30 inner` (`91.4%`); `B4: 0/30 ball` (`99.3%`) |
-| **Ablation A (`Log-STFT GAP`)** | **`23,668`** (`-99.44%`) | **`100.00 ± 0.00%`** | **`0 / 4` (`L1 = 0.0000`)** | `0.1599 ± 0.0686` | **`96.30 ± 5.24%`** | `100.00%` | `100.0%` (`100.0%`) | `B3: 29–30/30 inner`*; `B4: 1–5/30 ball` |
-| **Ablation B (`+Physics Aug`)** | `23,668` (`-99.44%`) | `92.88 ± 9.47%` | **`0 / 4` (`L1 = 0.0000`)** | `0.3379 ± 0.1396` | `85.19 ± 9.88%` | `92.14%` | `100.0%` (`99.99%`) | `B3: 24–29/30 inner`*; `B4: 5–19/30 ball` |
-| **Ablation C (`Hilbert Env 0–600 Hz`)** | `23,668` (`-99.44%`) | `84.33 ± 6.33%` | **`0 / 4` (`L1 = 0.0000`)** | **`0.5823 ± 0.0350`** | `60.40 ± 6.78%` | `81.65%` | `100.0%` (`99.94%`) | `B3: 0/30 inner` (`30 ball`); `B4: 25–26/30 ball` |
+| Model / Variant (`n = 117` CWRU 3 HP unless noted) | Params (`%` Cut) | Clean 3 HP Acc / MCC | Gain Flips (`0.01×→100×`) | Raw `5 dB` SNR MCC | Raw `0 dB` SNR MCC | Worst Shift Acc | OOD Noise `>0.80` Alarm |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Frozen Legacy (`BearingCNN`, PNG)** | `4,199,748` (`0%`) | **`100.00%` / `1.0000`** | `3 / 4` (`L1 = 1.5261`) | `0.9450` (`95.73%`) | `0.5511` (`55.56%`) | `38.46%` (`ECE 0.54`) | `100.0%` (`99.47%` conf) |
+| **Ablation A (`Log-STFT + Phys Aug`)** | **`23,668`** (`-99.44%`) | `92.88 ± 9.47%` / `0.9138` | **`0.0 / 4` (`L1 = 0.0000`)** | **`0.8918 ± 0.1228`** | `0.3379 ± 0.1396` | **`85.19 ± 9.88%`** | `100.0%` (`99.99%` conf) |
+| **Ablation B (`Hilbert Env + Phys Aug`)** | **`23,668`** (`-99.44%`) | `84.33 ± 6.33%` / `0.8158` | **`0.0 / 4` (`L1 = 0.0000`)** | `0.7495 ± 0.0450` | **`0.5823 ± 0.0350`** | `60.40 ± 6.78%` | `100.0%` (`99.94%` conf) |
 
-*\*Note: Ablation A/B predict `inner` on IMS Bearing 3 even on the earliest healthy 2003-10-22 snapshots (`>91%` conf), confirming fixed spectral-template bias rather than degradation tracking. In contrast, simple physical **raw RMS** tracked IMS wear monotonically (Spearman $\rho = +0.8950$ on Bearing 3; $\rho = +0.8318$ on Bearing 4).*
+> **IMS Cross-Domain Reality Check & CWRU Synthetic-Dataset Bias:** CWRU's `100.00%` lab score comes from an artificially clean single-rig benchmark (stationary EDM-cut slots `0.007–0.021 in`, discrete loads, quiet `-90.46 dB` noise floor). Evaluated zero-shot on NASA/IMS run-to-failure bearings (`Rexnord ZA-2115`, natural subsurface spalling), the Frozen Legacy CNN scores **`0/30` target-fault matches** on both Bearing 3 (`inner`) and Bearing 4 (`ball`), while IMS shifts fault frequencies **`1.90×–2.29×`** higher in Hz and raises the broadband noise floor by **`+15.5 to +22.2 dB`**. Across the 30 IMS snapshots, simple physical **raw RMS** tracks degradation monotonically (Spearman $\rho = +0.8950$ B3, $+0.8318$ B4), whereas supervised CNNs misclassify healthy early files at `>90%` confidence—proving that dataset realism governs diagnostic validity far more than lab accuracy metrics.
+
+<p align="center">
+  <img src="docs/figures/audit/audit_pipeline_overview.png" width="100%" alt="End-to-End Audit and Direct-Tensor Ablation Architecture">
+</p>
 
 ---
 
@@ -54,11 +57,11 @@ Probing `models/bearing_cnn.pth` ([experiments/phase2_5_cnn_forensics.py](experi
 
 ## 3. Cross-Domain Failure & Direct-Tensor Ablations
 
-Raw signal inspection ([experiments/phase3_domain_shift.py](experiments/phase3_domain_shift.py)) and 3-seed direct-tensor ablations ([experiments/phase3_ablations.py](experiments/phase3_ablations.py), seeds `[42, 123, 999]`, **zero PNG rendering**) established the exact physical domain gap and controlled fixes:
+Raw signal profiling ([experiments/phase3_domain_shift.py](experiments/phase3_domain_shift.py)) and 3-seed physics-augmented direct-tensor ablations ([experiments/phase3_ablations.py](experiments/phase3_ablations.py), seeds `[42, 123, 999]`, **zero PNG rendering**) established the physical domain gap and representation trade-offs:
 
-- **Kinematic & Noise-Floor Mismatch:** IMS Rexnord `ZA-2115` (`2000 RPM`, `20 kHz` native) shifts theoretical fault frequencies **`1.90×–2.29×`** higher in Hz than CWRU SKF `6205-2RS` (`BPFO: 236.3 vs. 103.4–107.4 Hz`; `BPFI: 297.0 vs. 156.1–162.2 Hz`), shifts spectral centroids `+724–852 Hz` upward, raises the `4.5–6.0 kHz` energy share `25×–85×` (`34.27%` on IMS B3 vs. `0.40%` on CWRU), and raises the noise floor by `+15.5 to +22.2 dB`.
-- **What Direct Tensors + GAP Fixed (Ablation A):** Replacing PNGs and `Flatten(32768)` with unit-RMS relative-dB `float32` tensors and a `23,668`-parameter GAP-CNN eliminated gain flips (**`3/4 → 0/4`**, `L1 = 0.0000`), raised worst-shift accuracy (`38.46% → 96.30%`), and raised worst-occlusion accuracy (`55.56% → 92.31%`).
-- **What Physics Augmentation & Hilbert Envelopes Changed (Ablations B & C):** Raw AWGN/speed-warp/SpecAugment augmentation (B) raised `5 dB` SNR MCC (`0.3282 → 0.8918`) at the cost of seed variance (`92.88 ± 9.47%` clean). Focusing on `0–600 Hz` squared Hilbert envelopes (C) achieved the highest severe-noise MCC (`0.5823` at `0 dB`), but struggled on near-Gaussian `3 HP` ball faults (`kurtosis = 2.997`) and cannot separate unmodulated sines from dead sensors without an RMS/health gate.
+- **Kinematic & Noise-Floor Mismatch:** IMS Rexnord `ZA-2115` (`2000 RPM`, `20 kHz` native) shifts fault frequencies **`1.90×–2.29×`** higher in Hz than CWRU SKF `6205-2RS` (`BPFO: 236.3 vs. 103.4–107.4 Hz`; `BPFI: 297.0 vs. 156.1–162.2 Hz`), shifts spectral centroids `+724–852 Hz` upward, raises `4.5–6.0 kHz` energy share `25×–85×`, and raises the broadband noise floor by `+15.5 to +22.2 dB`.
+- **Ablation A (`Log-STFT + Phys Aug`, `23,668` params):** Replacing PNGs and `Flatten(32768)` with unit-RMS relative-dB `float32` tensors + `CompactGAPCNN` eliminated gain flips (**`3/4 → 0/4`**, `L1 = 0.0000`), lifted worst-shift accuracy (`38.46% → 85.19%`), and held `5 dB` raw-SNR MCC at **`0.8918`** (though heavy `±10%` speed-warp & `5–20 dB` AWGN increased clean seed variance: `92.88 ± 9.47%`).
+- **Ablation B (`Hilbert Env 0–600 Hz + Phys Aug`, `23,668` params):** Focusing on `0–600 Hz` squared Hilbert envelope spectra achieved the highest extreme-noise resilience (**`0.5823 MCC`** at `0 dB`), but struggled on near-Gaussian `3 HP` ball faults (`kurtosis = 2.997`, `84.33 ± 6.33%` clean) and cannot separate unmodulated sines from dead sensors without an RMS/health gate.
 
 <p align="center">
   <img src="docs/figures/audit/phase3_domain_shift.png" width="49%" alt="CWRU vs IMS Physical Domain Shift">
@@ -69,16 +72,16 @@ Raw signal inspection ([experiments/phase3_domain_shift.py](experiments/phase3_d
 
 ## 4. Engineering Decisions & Portfolio Arc (`BEAM` & `Hybrid Grey-Box`)
 
-Every major design choice in this audit is documented in full in [docs/REPORT.md](docs/REPORT.md#v-formal-engineering-decision-record-edr):
+Every major design choice is documented in full in [docs/REPORT.md](docs/REPORT.md#v-formal-engineering-decision-record-edr):
 
-1. **Abandon Matplotlib PNGs for Direct `float32` Tensors** — eliminates 8-bit quantization and auto-`clim` energy distortion while logging raw RMS in parallel.
-2. **Preserve Scarce Single-Rig Training Data (`21` CWRU Files)** — faithfully reflects industrial fault-data scarcity instead of masking failure modes behind multi-machine benchmarks.
-3. **Right-Size Capacity (`4.20M → 23.7k` via GAP-CNN)** — outperforms deeper vision backbones on small data while eliminating dense coordinate memorization.
-4. **Treat Single-Rig Augmentation as a Bounded Robustness Probe** — improves in-domain noise tolerance without falsely claiming cross-machine invariance.
+1. **Abandon Matplotlib PNGs for Direct `float32` Tensors** — eliminates 8-bit quantization and auto-`clim` distortion while logging raw RMS externally.
+2. **Preserve Scarce Single-Rig Training Data (`21` CWRU Files)** — faithfully exposes low-data overfitting and EDM-slot bias rather than masking failure behind multi-machine benchmarks.
+3. **Right-Size Capacity (`4.20M → 23.7k` via `CompactGAPCNN`)** — removes dense spatial coordinate lookup instead of scaling up vision backbones.
+4. **Standardize Physics-Aware Augmentation & Compare Representations** — isolates raw Log-STFT (**Ablation A**) vs. `0–600 Hz` Hilbert envelope (**Ablation B**) under identical hygiene without claiming cross-machine invariance.
 5. **Stop at Diagnostic Audit (Portfolio Bridge):**
-   - **Project 1 (This Repo):** Empirical proof of why closed-world supervised 2D STFT-CNNs fail under physical shift, gain variance, and OOD noise.
-   - **Project 2 (`BEAM`):** Unsupervised physics-first healthy-baseline monitoring designed around non-stationary degradation tracking rather than closed-world fault labels.
-   - **Project 3 (`Hybrid Grey-Box`):** Combines order-normalized envelope physics, broadband spectral/RMS features, lightweight ML, and mandatory upstream signal-health/OOD gating.
+   - **Project 1 (This Repo):** Empirical proof of why closed-world supervised 2D STFT-CNNs fail under physical shift, synthetic lab bias, and OOD noise.
+   - **Project 2 (`BEAM`):** Unsupervised deterministic physics/SPC baseline monitoring calibrated per asset without needing fault labels.
+   - **Project 3 (`Hybrid Grey-Box`):** Unites signal-health/OOD gating, order-normalized envelope physics, lightweight calibrated ML, and continuous health tracking.
 
 ---
 
@@ -99,7 +102,7 @@ pip install -r requirements.txt
 ### Run Verification, Forensics & Ablations (Requires Local CWRU/IMS Datasets)
 ```bash
 # 1. Verify 29-file CWRU manifest and generate clean PNG split (datasets/processed_clean/)
-python src/generate_dataset.py
+python src/generate_dataset.py --manifest configs/cwru_split_manifest.json
 python src/grayscale_convert.py
 
 # 2. Evaluate legacy checkpoint on 117 unseen 3 HP windows
@@ -112,7 +115,10 @@ python experiments/phase2_5_cnn_forensics.py
 python experiments/phase3_domain_shift.py
 python experiments/phase3_ablations.py
 
-# 5. Run corrected IMS 30-file cross-domain evaluation
+# 5. Regenerate IEEE audit flow diagram (writes outputs/phase3/ & docs/figures/audit/)
+python experiments/generate_audit_flow_diagram.py
+
+# 6. Run corrected IMS 30-file cross-domain evaluation
 python experiments/ims_temporal_test.py
 ```
 
@@ -135,19 +141,20 @@ Bearing-Fault-Diagnosis-System/
 │   └── cwru_split_manifest.json          # 29-file CWRU split & mat_key integrity manifest
 ├── docs/
 │   ├── REPORT.md                         # Full engineering failure-mode audit (Markdown)
-│   ├── REPORT.pdf                        # Typeset IEEE-style audit report (Tectonic PDF)
+│   ├── REPORT.pdf                        # 11-page typeset IEEE-style audit report (Tectonic PDF)
 │   ├── REPORT.tex                        # Synchronized LaTeX source for REPORT.pdf
 │   └── figures/
-│       ├── audit/                        # Curated Phase 2.5 & Phase 3 PNG figures
+│       ├── audit/                        # Curated audit PNGs + audit_pipeline_overview.png
 │       ├── screenshots/                  # Dashboard & inference screenshots
-│       └── system_architecture.svg       # System architecture diagram
+│       └── system_architecture.svg       # Legacy system architecture diagram
 ├── experiments/
 │   ├── compare_domains.py                # CWRU vs IMS visual spectrogram comparison
+│   ├── generate_audit_flow_diagram.py    # Generates IEEE audit_pipeline_overview.png via Chromium
 │   ├── generate_hard_test.py             # Blur + contrast + noise test PNG generator
 │   ├── generate_medium_test.py           # Noise test PNG generator
 │   ├── ims_temporal_test.py              # Corrected IMS 30-file true-mapping evaluation
 │   ├── phase2_5_cnn_forensics.py         # Probes 1-5 (mechanics, Grad-CAM, stress, OOD)
-│   ├── phase3_ablations.py               # Direct-tensor GAP-CNN ablations A, B, C (3 seeds)
+│   ├── phase3_ablations.py               # Direct-tensor GAP-CNN ablations A & B (3 seeds)
 │   ├── phase3_domain_shift.py            # CWRU vs IMS kinematics & spectral shift audit
 │   ├── test.py                           # Standalone train/eval experiment script
 │   └── test_ims_adapter.py               # Single-file IMS adapter visual check

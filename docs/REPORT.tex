@@ -106,7 +106,7 @@
     \quad\textbullet\quad
     \url{https://github.com/Animesh3547/Bearing-Fault-Diagnosis-System}
     \quad\textbullet\quad
-    Branch: \texttt{exp/failure-audit} (\texttt{4a0aed5}, \texttt{5820558}, \texttt{859beee})
+    Branch: \texttt{main} (\texttt{4a0aed5}, \texttt{5820558}, \texttt{859beee}, \texttt{c224d18})
     \quad\textbullet\quad
     2026-12-13\par
   }
@@ -115,13 +115,13 @@
 {\color{bordergrey}\hrule height 1.0pt}
 \vspace{3.0mm}
 
-\noindent\textit{Abstract}---Supervised 2D convolutional neural networks trained on laboratory rolling-element bearing datasets routinely report near-100\% test accuracy while concealing shortcut learning and severe calibration collapse under machine shift. This audit evaluates the legacy $4{,}199{,}748$-parameter spectrogram CNN (\texttt{models/bearing\_cnn.pth}) trained on the Case Western Reserve University (CWRU) dataset ($n = 312$ training windows across $21$ $0$--$2\,\text{HP}$ files; $n = 117$ unseen $3\,\text{HP}$ test windows). Although the frozen checkpoint scores \textbf{100.00\% Accuracy} and \textbf{1.0000 MCC} on unseen $3\,\text{HP}$ CWRU recordings, zero-shot evaluation across $30$ evenly spaced snapshots of the NASA/IMS \texttt{1st\_test} run-to-failure archive ($2{,}156$ files total) yields \textbf{0/30} target-fault matches on both Bearing~3 (inner-race fault; $28$ \texttt{normal}, $2$ \texttt{outer} at $91.39\%$ mean confidence) and Bearing~4 (ball fault; $30$ \texttt{inner} at $99.30\%$ mean confidence). Forensic probing shows that \texttt{classifier.1} ($4{,}194{,}432$ weights, $99.8734\%$ of total parameters) acts as a 1D frequency-band lookup table (\textbf{100.00 $\pm$ 0.00\%} survival under full time-column scrambling vs.\ \textbf{24.27 $\pm$ 9.06\%} under frequency-row scrambling), suffers \textbf{3/4} class flips under raw $0.01\times \rightarrow 100\times$ gain scaling ($L_1 = 1.5261$), drops to \textbf{38.46\%} under $-375$/$-750\,\text{Hz}$ vertical shifts ($\text{ECE} = 0.54$--$0.57$), and triggers \textbf{100.0\%} ($>0.80$ confidence) false alarms on Gaussian white noise. Eliminating Matplotlib PNG rendering in favor of unit-RMS \texttt{float32} tensors and shrinking capacity by \textbf{99.44\%} ($23{,}668$-parameter \texttt{CompactGAPCNN}) resolves gain flips (\textbf{0/4}, $L_1 = 0.0000$) and lifts worst-shift accuracy to \textbf{96.30\%} (Ablation~A), while physics-aware augmentation raises $5\,\text{dB}$ raw-SNR MCC to \textbf{0.8918} (Ablation~B) and $0$--$600\,\text{Hz}$ Hilbert envelope spectra reach \textbf{0.5823 MCC} at $0\,\text{dB}$ SNR (Ablation~C). Nonetheless, $1.90\times$--$2.29\times$ bearing-kinematic frequency shifts (\texttt{SKF 6205-2RS} vs.\ \texttt{Rexnord ZA-2115}), a $+15.5$--$22.2\,\text{dB}$ high-frequency noise-floor jump, and closed-world softmax boundaries prevent cross-machine transfer without signal-health gating and baseline calibration.
+\noindent\textit{Abstract}---Supervised 2D convolutional neural networks trained on laboratory rolling-element bearing datasets routinely report near-100\% test accuracy while concealing shortcut learning and severe calibration collapse under machine shift. This audit evaluates the legacy $4{,}199{,}748$-parameter spectrogram CNN (\texttt{models/bearing\_cnn.pth}) trained on the Case Western Reserve University (CWRU) dataset ($n = 312$ training windows across $21$ $0$--$2\,\text{HP}$ files; $n = 117$ unseen $3\,\text{HP}$ test windows). Although the frozen checkpoint scores \textbf{100.00\% Accuracy} and \textbf{1.0000 MCC} on unseen $3\,\text{HP}$ CWRU recordings, zero-shot evaluation across $30$ evenly spaced snapshots of the NASA/IMS \texttt{1st\_test} run-to-failure archive ($2{,}156$ files total) yields \textbf{0/30} target-fault matches on both Bearing~3 (inner-race fault; $28$ \texttt{normal}, $2$ \texttt{outer} at $91.39\%$ mean confidence) and Bearing~4 (ball fault; $30$ \texttt{inner} at $99.30\%$ mean confidence). Forensic probing shows that \texttt{classifier.1} ($4{,}194{,}432$ weights, $99.8734\%$ of total parameters) acts as a 1D frequency-band lookup table (\textbf{100.00 $\pm$ 0.00\%} survival under full time-column scrambling vs.\ \textbf{24.27 $\pm$ 9.06\%} under frequency-row scrambling), suffers \textbf{3/4} class flips under raw $0.01\times \rightarrow 100\times$ gain scaling ($L_1 = 1.5261$), drops to \textbf{38.46\%} under $-375$/$-750\,\text{Hz}$ vertical shifts ($\text{ECE} = 0.54$--$0.57$), and triggers \textbf{100.0\%} ($>0.80$ confidence) false alarms on Gaussian white noise. Eliminating Matplotlib PNG rendering in favor of unit-RMS \texttt{float32} tensors with physics-aware augmentation and shrinking capacity by \textbf{99.44\%} ($23{,}668$-parameter \texttt{CompactGAPCNN}) resolves gain flips (\textbf{0/4}, $L_1 = 0.0000$) across both direct representations, while raising $5\,\text{dB}$ raw-SNR MCC to \textbf{0.8918} with Log-STFT inputs (\textbf{Ablation~A}, $85.19\%$ worst-shift accuracy) and reaching \textbf{0.5823 MCC} at $0\,\text{dB}$ SNR with $0$--$600\,\text{Hz}$ Hilbert envelope inputs (\textbf{Ablation~B}). Nonetheless, $1.90\times$--$2.29\times$ bearing-kinematic frequency shifts (\texttt{SKF 6205-2RS} vs.\ \texttt{Rexnord ZA-2115}), a $+15.5$--$22.2\,\text{dB}$ high-frequency noise-floor jump, synthetic EDM-cut lab bias vs.\ natural spalling, and closed-world softmax boundaries prevent cross-machine transfer without signal-health gating and baseline calibration.
 
 \vspace{2.0mm}
 \noindent\textit{Index Terms}---Bearing fault diagnosis, convolutional neural networks, domain shift, CWRU, IMS, spectrogram forensics, calibration, reliability engineering.
 
 \begin{callout}{Scope Boundary --- Diagnostic Failure Audit \& Controlled Ablations, Not Prognostic RUL}
-This document audits split integrity, CNN shortcut mechanics, CWRU-to-IMS physical domain shift, and three fixed-protocol direct-tensor ablations (\texttt{A}, \texttt{B}, \texttt{C}). It does \textbf{not} perform cross-machine supervised adaptation on IMS labels, estimate Remaining Useful Life (RUL), or certify autonomous industrial deployment without upstream signal-health and OOD gating.
+This document audits split integrity, CNN shortcut mechanics, CWRU-to-IMS physical domain shift, and two fixed-protocol direct-tensor ablations (\textbf{Ablation~A} and \textbf{Ablation~B}). It does \textbf{not} perform cross-machine supervised adaptation on IMS labels, estimate Remaining Useful Life (RUL), or certify autonomous industrial deployment without upstream signal-health and OOD gating.
 \end{callout}
 
 \needspace{6\baselineskip}
@@ -131,29 +131,41 @@ Deep learning classifiers trained on small laboratory vibration archives frequen
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
   \item \textbf{Data \& Pipeline Integrity:} Is CWRU's $100.00\%$ accuracy inflated by window-overlap leakage, duplicate \texttt{.mat} extractions, or mismatched preprocessing across training, evaluation, IMS, and UI entry points?
   \item \textbf{Learned Representation Forensics:} What features does the legacy $4.20\text{M}$-parameter 2D STFT-CNN actually rely on under spectral occlusion, vertical frequency shift, axis scrambling, gain scaling, and out-of-distribution (OOD) sensor inputs?
-  \item \textbf{Cross-Machine Physical Failure \& Architectural Limits:} How much failure is fixable via direct-tensor signal processing and capacity regularization ($99.44\%$ parameter cut) versus bounded by bearing kinematics and closed-world softmax geometry?
+  \item \textbf{Cross-Machine Physical Failure \& Architectural Limits:} Why do synthetic single-rig CWRU metrics mislead when deployed onto natural run-to-failure bearings (IMS), and how much failure is fixable via direct-tensor signal processing and a $99.44\%$ parameter cut versus bounded by bearing kinematics and closed-world softmax geometry?
 \end{enumerate}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/audit/audit_pipeline_overview.png}
+  \caption{End-to-end audit and direct-tensor ablation architecture separating the locked CWRU manifest split (top), the legacy PNG shortcut baseline, the two physics-augmented \texttt{float32} GAP-CNN paths (\textbf{Ablation~A}: Log-STFT; \textbf{Ablation~B}: $0$--$600\,\text{Hz}$ Hilbert Envelope), and the cross-domain / OOD wall.}
+  \label{fig:overview}
+\end{figure}
 
 \begin{table}[!htbp]
   \centering
   \scriptsize
   \renewcommand{\arraystretch}{1.12}
   \setlength{\tabcolsep}{4pt}
-  \begin{tabularx}{\textwidth}{p{3.9cm} C C C}
+  \begin{tabularx}{\textwidth}{p{4.3cm} C C C}
     \toprule
     \rowcolor{tableheader}
-    \textbf{Evaluation Regime} & \textbf{Legacy \texttt{BearingCNN} (4.20M, PNG)} & \textbf{Ablation A: Log-STFT GAP (23.7k)} & \textbf{Ablation C: Hilbert Env GAP (23.7k)} \\
+    \textbf{Evaluation Regime ($n=117$ CWRU 3\,HP unless noted)} & \textbf{Frozen Legacy (4.20M, PNG)} & \textbf{Ablation A: Log-STFT + Phys Aug (23.7k)} & \textbf{Ablation B: Hilbert Env + Phys Aug (23.7k)} \\
     \midrule
-    CWRU Unseen 3\,HP Clean ($n=117$) & $100.00\%$ Acc ($1.0000$ MCC) & $100.00 \pm 0.00\%$ Acc ($1.0000$ MCC) & $84.33 \pm 6.33\%$ Acc ($0.8158$ MCC) \\
-    Gain Scaling ($0.01\times \rightarrow 100\times$) & $3/4$ flips ($L_1 = 1.5261$) & \textbf{$0.0/4$ flips ($L_1 = 0.0000$)} & \textbf{$0.0/4$ flips ($L_1 = 0.0000$)} \\
-    Time-Column Scramble (5 seeds) & $100.00 \pm 0.00\%$ Acc & $100.00 \pm 0.00\%$ Acc & $81.65 \pm 4.12\%$ Acc \\
-    IMS Bearing 3 (\texttt{ch=4}, GT \texttt{inner}) & $0/30$ ($28$ norm, $2$ outer; $91.39\%$) & $29$--$30/30$ \texttt{inner} ($98.00\%$, early misfire) & $0/30$ ($30/30$ \texttt{ball}; $98.97\%$) \\
-    IMS Bearing 4 (\texttt{ch=6}, GT \texttt{ball}) & $0/30$ ($30/30$ \texttt{inner}; $99.30\%$) & $1$--$5/30$ \texttt{ball} ($88.50\%$) & $25$--$26/30$ \texttt{ball} ($90.21\%$, $5/30$ norm) \\
+    CWRU Unseen 3\,HP Clean (Acc / MCC) & $100.00\%$ / $1.0000$ & $92.88 \pm 9.47\%$ / $0.9138$ & $84.33 \pm 6.33\%$ / $0.8158$ \\
+    Gain Scaling ($0.01\times \rightarrow 100\times$ Flips / $L_1$) & $3/4$ ($1.5261$) & \textbf{$0.0/4$ ($0.0000$)} & \textbf{$0.0/4$ ($0.0000$)} \\
+    Raw $5\,\text{dB}$ AWGN SNR (Acc / MCC) & $95.73\%$ / $0.9450$ & \textbf{$90.88 \pm 10.57\%$ / $0.8918$} & $78.35 \pm 3.97\%$ / $0.7495$ \\
+    Raw $0\,\text{dB}$ AWGN SNR (Acc / MCC) & $55.56\%$ / $0.5511$ & $43.02 \pm 13.47\%$ / $0.3379$ & \textbf{$62.68 \pm 2.82\%$ / $0.5823$} \\
+    Worst Vertical Shift (Acc / ECE) & $38.46\%$ / $0.5371$ & \textbf{$85.19 \pm 9.88\%$ / $0.1015$} & $60.40 \pm 6.78\%$ / $0.2420$ \\
+    OOD White Noise $>0.80$ Alarm (\%) & $100.0\%$ ($99.47\%$ conf) & $100.0\%$ ($99.99\%$ conf) & $100.0\%$ ($99.94\%$ conf) \\
     \bottomrule
   \end{tabularx}
-  \caption{Executive comparison contrasting frozen legacy CNN shortcuts against direct \texttt{float32} Log-STFT and Hilbert Envelope compact GAP-CNN ablations.}
+  \caption{Executive comparison contrasting frozen legacy shortcuts against physics-augmented \texttt{float32} Log-STFT (\textbf{Ablation~A}) and Hilbert Envelope (\textbf{Ablation~B}) compact GAP-CNNs.}
   \label{tab:exec}
 \end{table}
+
+\begin{callout}{IMS Cross-Domain Reality Check \& CWRU Synthetic-Dataset Bias}
+CWRU's $100.00\%$ lab score reflects an artificially controlled single-rig benchmark (stationary EDM-cut slots $0.007$--$0.021\,\text{in}$, discrete $0$--$3\,\text{HP}$ loads, quiet $-90.46\,\text{dB}$ floor). On NASA/IMS run-to-failure bearings (\texttt{Rexnord ZA-2115}, natural subsurface fatigue spalling), the frozen Legacy CNN scores \textbf{0/30 target-fault matches} on both Bearing~3 (\texttt{inner}) and Bearing~4 (\texttt{ball}), while IMS shifts fault frequencies \textbf{$1.90\times$--$2.29\times$} higher in Hz and raises the broadband noise floor by \textbf{$+15.5$ to $+22.2\,\text{dB}$}. Dataset realism governs diagnostic and prognostic validity far more than lab accuracy.
+\end{callout}
 
 \needspace{6\baselineskip}
 \section{Dataset Provenance, Split Integrity \& Pipeline Hygiene (Phase 2)}
@@ -276,10 +288,10 @@ Grad-CAM over \texttt{features.4} (\texttt{conv2} post-ReLU) revealed locking on
 
 \FloatBarrier
 \needspace{6\baselineskip}
-\section{Cross-Domain Physical Shift \& Direct-Tensor Ablations (Phase 3)}
+\section{Cross-Domain Physical Shift, Dataset Bias \& Direct-Tensor Ablations (Phase 3)}
 
-\subsection{CWRU $\rightarrow$ IMS Cross-Domain Physical Failure Breakdown (Phase 3A)}
-Direct signal profiling across all $29$ CWRU \texttt{.mat} files ($429$ windows) and $30$ evenly spaced \texttt{datasets/\allowbreak ims/\allowbreak 1st\_test/} files across $2{,}156$ recordings (resampled $20\,\text{kHz} \rightarrow 12\,\text{kHz}$) quantifies why supervised CWRU transfer collapses (\texttt{experiments/\allowbreak phase3\_domain\_shift.py}). Fault characteristic frequencies scale multiplicatively with shaft rate $f_r = \text{RPM}/60$ and kinematic bearing order ($f_{\text{fault}} = O_{\text{kin}} f_r$): on \texttt{Rexnord ZA-2115} ($2{,}000\,\text{RPM}$, $16$ rollers/row), \texttt{BPFO}, \texttt{BPFI}, and \texttt{BSF} sit $1.90\times$--$2.29\times$ higher in Hz than on CWRU \texttt{SKF 6205-2RS} ($1{,}730\,\text{RPM}$ at $3\,\text{HP}$, $9$ balls):
+\subsection{CWRU $\rightarrow$ IMS Physical Shift \& Synthetic-Lab Bias (Phase 3A)}
+Direct signal profiling across all $29$ CWRU \texttt{.mat} files ($429$ windows) and $30$ evenly spaced \texttt{datasets/\allowbreak ims/\allowbreak 1st\_test/} files across $2{,}156$ recordings (resampled $20\,\text{kHz} \rightarrow 12\,\text{kHz}$) demonstrates why dataset realism governs diagnostic and prognostic validity far more than lab test accuracy (\texttt{experiments/\allowbreak phase3\_domain\_shift.py}). Fault characteristic frequencies scale multiplicatively with shaft rate $f_r = \text{RPM}/60$ and kinematic bearing order ($f_{\text{fault}} = O_{\text{kin}} f_r$): on \texttt{Rexnord ZA-2115} ($2{,}000\,\text{RPM}$, $16$ rollers/row), \texttt{BPFO}, \texttt{BPFI}, and \texttt{BSF} sit $1.90\times$--$2.29\times$ higher in Hz than on CWRU \texttt{SKF 6205-2RS} ($1{,}730\,\text{RPM}$ at $3\,\text{HP}$, $9$ balls), while IMS carries a $+15.5$ to $+22.2\,\text{dB}$ higher broadband noise floor and $25\times$--$85\times$ higher $4.5$--$6.0\,\text{kHz}$ energy share atop natural spall progression:
 
 \begin{table}[!htbp]
   \centering
@@ -298,7 +310,7 @@ Direct signal profiling across all $29$ CWRU \texttt{.mat} files ($429$ windows)
     Spectral Centroid (Hz) & Train $2401.9\,\text{Hz}$; Test $2455.1\,\text{Hz}$ & B3 $3254.4\,\text{Hz}$; B4 $3179.1\,\text{Hz}$ & $+724$ to $+852\,\text{Hz}$ upward shift \\
     PSD Bands ($0$--$1.5$ / $1.5$--$3$ / $3$--$4.5$ / $4.5$--$6\,\text{kHz}$) & Test: $25.13\%$ / $35.54\%$ / $38.94\%$ / $0.40\%$ & B3: $27.04$ / $16.37$ / $22.32$ / $34.27\%$; B4: $17.62$ / $14.67$ / $57.64$ / $10.07\%$ & IMS $4.5$--$6\,\text{kHz}$ share $25\times$--$85\times$ higher \\
     Noise Floor ($p_{10}$ / $4.5$--$6\text{k}$ med dB) & Test: $-90.46\,\text{dB}$ / $-80.77\,\text{dB}$ & B3: $-68.75$ / $-58.55\,\text{dB}$; B4: $-72.45$ / $-65.22\,\text{dB}$ & $+15.5$ to $+22.2\,\text{dB}$ higher floor \\
-    Fault Origin & Stationary EDM-cut slots ($0.007$--$0.021\text{ in}$) & Non-stationary natural spall initiation \& growth & Static lab modes vs.\ evolving wear \\
+    Fault Origin & Stationary EDM-cut slots ($0.007$--$0.021\text{ in}$) & Non-stationary natural spall initiation \& growth & Synthetic modes vs.\ evolving wear \\
     \bottomrule
   \end{tabularx}
   \caption{Quantitative physical domain-shift ledger measured directly from raw CWRU \texttt{.mat} and IMS \texttt{1st\_test} recordings.}
@@ -314,56 +326,56 @@ Direct signal profiling across all $29$ CWRU \texttt{.mat} files ($429$ windows)
 
 \FloatBarrier
 \subsection{Controlled Direct-Tensor Formulations \& Ablation Matrix (Phase 3B--C)}
-Three controlled ablations were trained in \texttt{experiments/phase3\_ablations.py} across $3$ fixed seeds \texttt{[42, 123, 999]} ($40$ epochs, $\text{batch\_size}=16$, \texttt{Adam(lr=1e-3, weight\_decay=1e-4)}) on the exact $312$-train / $117$-test manifest with \textbf{zero Matplotlib PNGs}:
+Two controlled direct-tensor ablations incorporating standard physics-aware training augmentation were trained in \texttt{experiments/phase3\_ablations.py} across $3$ fixed seeds \texttt{[42, 123, 999]} ($40$ epochs, $\text{batch\_size}=16$, \texttt{Adam(lr=1e-3, weight\_decay=1e-4)}) on the exact $312$-train / $117$-test manifest with \textbf{zero Matplotlib PNGs}:
 \begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
-  \item \textbf{Ablation A (Direct Log-STFT + \texttt{CompactGAPCNN}, $23{,}668$ params, $-99.4364\%$):} For each $12{,}000$-sample window $x$, raw RMS $\sigma_{\text{raw}}$ is logged separately while $x_{\text{norm}} = (x - \bar{x}) / \sigma_{\text{raw}}$ (returning $-1.0$ tensors when $\sigma_{\text{raw}} < 10^{-12}$). STFT power $S_{xx}$ (\texttt{nperseg=256, noverlap=128}) is scaled relative to its peak and clipped to $[-60.0, 0.0]\,\text{dB}$:
+  \item \textbf{Shared Direct Normalization \& Physics Augmentation:} Each $12{,}000$-sample window $x$ logs raw RMS $\sigma_{\text{raw}}$ externally while $x_{\text{norm}} = (x - \bar{x}) / \sigma_{\text{raw}}$ (returning $-1.0$ tensors when $\sigma_{\text{raw}} < 10^{-12}$). Training applies raw gain jitter ($\times 0.1$--$\times 10.0$), $\pm 10\%$ speed-warp time resampling, $5$--$20\,\text{dB}$ raw AWGN, and SpecAugment horizontal frequency masking ($p = 0.5$).
+  \item \textbf{Ablation A (Direct \texttt{float32} Log-STFT + Physics Aug + \texttt{CompactGAPCNN}, $23{,}668$ params, $-99.44\%$):} STFT power $S_{xx}$ (\texttt{nperseg=256, noverlap=128}) is scaled relative to its window peak and clipped to $[-60.0, 0.0]\,\text{dB}$:
   \begin{equation}
     D_{\text{rel}}(f, t) = \operatorname{clip}\!\left(10\log_{10}\!\left(\frac{S_{xx}(f,t)}{\max S_{xx} + 10^{-12}} + 10^{-12}\right),\; -60,\; 0\right), \qquad \tilde{X} = \frac{D_{\text{rel}} + 60}{30} - 1 \in [-1, 1]
   \end{equation}
   producing direct \texttt{float32} tensors ($1\times 129\times 92$) fed into $3$ \texttt{Conv2d-BN-ReLU-MaxPool} blocks ($1\!\rightarrow\!16\!\rightarrow\!32\!\rightarrow\!64$) $\rightarrow$ \texttt{AdaptiveAvgPool2d(1)} $\rightarrow$ \texttt{Dropout(0.2)} $\rightarrow$ \texttt{Linear(64, 4)}.
-  \item \textbf{Ablation B (+ Physics-Aware Training Augmentation):} Identical pipeline and parameter count, adding raw gain jitter ($\times 0.1$--$\times 10.0$), $\pm 10\%$ speed-warp time resampling, $5$--$20\,\text{dB}$ raw AWGN, and SpecAugment horizontal frequency masking ($50\%$ prob).
-  \item \textbf{Ablation C (Hilbert Envelope $0$--$600\,\text{Hz}$ + Same Augmentations):} Computes zero-mean squared analytic envelope $e(t) = |\mathcal{H}_{\text{a}}\{x_{\text{norm}}(t)\}|^2 - \overline{|\mathcal{H}_{\text{a}}\{x_{\text{norm}}\}|^2}$, extracts Envelope STFT (\texttt{nperseg=1024, noverlap=512}) kept strictly over $f \le 600\,\text{Hz}$ ($1\times 52\times 22$ tensor), applies identical relative-dB normalization, and trains \texttt{CompactGAPCNN} ($23{,}668$ params) with identical augmentations.
+  \item \textbf{Ablation B (Direct \texttt{float32} Hilbert Envelope $0$--$600\,\text{Hz}$ + Physics Aug + \texttt{CompactGAPCNN}, $23{,}668$ params, $-99.44\%$):} Computes zero-mean squared analytic envelope $e(t) = |\mathcal{H}_{\text{a}}\{x_{\text{norm}}(t)\}|^2 - \overline{|\mathcal{H}_{\text{a}}\{x_{\text{norm}}\}|^2}$, extracts Envelope STFT (\texttt{nperseg=1024, noverlap=512}) kept strictly over $f \le 600\,\text{Hz}$ ($1\times 52\times 22$ \texttt{float32} tensor), applies identical relative-dB normalization, and trains the identical \texttt{CompactGAPCNN}.
 \end{itemize}
 
 \begin{table}[!htbp]
   \centering
   \scriptsize
-  \renewcommand{\arraystretch}{1.10}
-  \setlength{\tabcolsep}{3.5pt}
-  \begin{tabularx}{\textwidth}{p{3.9cm} C C C C}
+  \renewcommand{\arraystretch}{1.12}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{p{4.5cm} C C C}
     \toprule
     \rowcolor{tableheader}
-    \textbf{Metric / Stress Probe ($n=117$ unless noted)} & \textbf{Legacy (PNG, 4.20M)} & \textbf{Ablation A (Log-STFT)} & \textbf{Ablation B (+Phys Aug)} & \textbf{Ablation C (Hilbert Env)} \\
+    \textbf{Metric / Stress Probe ($n=117$ unless noted)} & \textbf{Frozen Legacy (PNG, 4.20M)} & \textbf{Ablation A: Log-STFT + Phys Aug (23.7k)} & \textbf{Ablation B: Hilbert Env + Phys Aug (23.7k)} \\
     \midrule
-    Trainable Params (\% cut) & $4{,}199{,}748$ ($0\%$) & $23{,}668$ ($-99.44\%$) & $23{,}668$ ($-99.44\%$) & $23{,}668$ ($-99.44\%$) \\
-    Clean 117 Acc (\%) / MCC & $100.00\%$ / $1.0000$ & \textbf{$100.00 \pm 0.00\%$ / $1.0000$} & $92.88 \pm 9.47\%$ / $0.9138$ & $84.33 \pm 6.33\%$ / $0.8158$ \\
-    Clean 117 ECE / Entropy & $0.0025$ / $0.0120$ & $0.0205 \pm 0.0090$ / $0.0948$ & $0.1003 \pm 0.0093$ / $0.3201$ & $0.1164 \pm 0.0484$ / $0.2584$ \\
-    Gain Flips ($0.01\times$ vs.\ $100\times$) & $3/4$ ($L_1 = 1.5261$) & \textbf{$0.0/4$ ($L_1 = 0.0000$)} & \textbf{$0.0/4$ ($L_1 = 0.0000$)} & \textbf{$0.0/4$ ($L_1 = 0.0000$)} \\
-    Raw SNR $20\,\text{dB}$ Acc / MCC & $100.00\%$ / $1.0000$ & $80.63 \pm 13.47\%$ / $0.7811$ & $94.02 \pm 8.46\%$ / $0.9295$ & $84.33 \pm 5.33\%$ / $0.8150$ \\
-    Raw SNR $10\,\text{dB}$ Acc / MCC & $100.00\%$ / $1.0000$ & $44.44 \pm 0.00\%$ / $0.3748$ & $92.31 \pm 10.28\%$ / $0.9113$ & $82.34 \pm 4.95\%$ / $0.7917$ \\
-    Raw SNR $5\,\text{dB}$ Acc / MCC & $95.73\%$ / $0.9450$ & $40.17 \pm 4.24\%$ / $0.3282$ & \textbf{$90.88 \pm 10.57\%$ / $0.8918$} & $78.35 \pm 3.97\%$ / $0.7495$ \\
-    Raw SNR $0\,\text{dB}$ Acc / MCC & $55.56\%$ / $0.5511$ & $29.91 \pm 5.58\%$ / $0.1599$ & $43.02 \pm 13.47\%$ / $0.3379$ & \textbf{$62.68 \pm 2.82\%$ / $0.5823$} \\
-    Worst Band Occlusion Acc ($\Delta$) & $55.56\%$ ($-44.44\%$) & \textbf{$92.31 \pm 4.58\%$} ($-7.69\%$) & $68.09 \pm 6.63\%$ ($-24.79\%$) & $60.97 \pm 5.14\%$ ($-23.36\%$) \\
-    Worst Vertical Shift Acc / ECE & $38.46\%$ / $0.5371$ & \textbf{$96.30 \pm 5.24\%$} / $0.0595$ & $85.19 \pm 9.88\%$ / $0.1015$ & $60.40 \pm 6.78\%$ / $0.2420$ \\
-    Time-Column Perm Acc (5 seeds) & $100.00\%$ (MCC $1.00$) & $100.00 \pm 0.00\%$ ($1.00$) & $92.14 \pm 10.29\%$ ($0.91$) & $81.65 \pm 4.12\%$ ($0.78$) \\
-    Freq-Row Perm Acc (5 seeds) & $24.27\%$ (MCC $0.03$) & $35.27 \pm 2.62\%$ ($0.05$) & $27.52 \pm 5.86\%$ ($0.10$) & $41.60 \pm 2.96\%$ ($0.29$) \\
-    OOD White Noise $>0.80$ Alarm & $100.0\%$ ($99.47\%$ conf) & $100.0\%$ ($100.00\%$ conf) & $100.0\%$ ($99.99\%$ conf) & $100.0\%$ ($99.94\%$ conf) \\
+    Trainable Params (\% cut) & $4{,}199{,}748$ ($0\%$) & $23{,}668$ ($-99.44\%$) & $23{,}668$ ($-99.44\%$) \\
+    Clean 117 Acc (\%) / MCC & \textbf{$100.00\%$ / $1.0000$} & $92.88 \pm 9.47\%$ / $0.9138$ & $84.33 \pm 6.33\%$ / $0.8158$ \\
+    Clean 117 ECE / Entropy & $0.0025$ / $0.0120$ & $0.1003 \pm 0.0093$ / $0.3201$ & $0.1164 \pm 0.0484$ / $0.2584$ \\
+    Gain Flips ($0.01\times$ vs.\ $100\times$) & $3/4$ ($L_1 = 1.5261$) & \textbf{$0.0/4$ ($L_1 = 0.0000$)} & \textbf{$0.0/4$ ($L_1 = 0.0000$)} \\
+    Raw SNR $20\,\text{dB}$ Acc / MCC & $100.00\%$ / $1.0000$ & $94.02 \pm 8.46\%$ / $0.9295$ & $84.33 \pm 5.33\%$ / $0.8150$ \\
+    Raw SNR $10\,\text{dB}$ Acc / MCC & $100.00\%$ / $1.0000$ & $92.31 \pm 10.28\%$ / $0.9113$ & $82.34 \pm 4.95\%$ / $0.7917$ \\
+    Raw SNR $5\,\text{dB}$ Acc / MCC & $95.73\%$ / $0.9450$ & \textbf{$90.88 \pm 10.57\%$ / $0.8918$} & $78.35 \pm 3.97\%$ / $0.7495$ \\
+    Raw SNR $0\,\text{dB}$ Acc / MCC & $55.56\%$ / $0.5511$ & $43.02 \pm 13.47\%$ / $0.3379$ & \textbf{$62.68 \pm 2.82\%$ / $0.5823$} \\
+    Worst Band Occlusion Acc ($\Delta$) & $55.56\%$ ($-44.44\%$) & \textbf{$68.09 \pm 6.63\%$} ($-24.79\%$) & $60.97 \pm 5.14\%$ ($-23.36\%$) \\
+    Worst Vertical Shift Acc / ECE & $38.46\%$ / $0.5371$ & \textbf{$85.19 \pm 9.88\%$ / $0.1015$} & $60.40 \pm 6.78\%$ / $0.2420$ \\
+    Time-Column Perm Acc (5 seeds) & $100.00\%$ (MCC $1.00$) & $92.14 \pm 10.29\%$ ($0.91$) & $81.65 \pm 4.12\%$ ($0.78$) \\
+    Freq-Row Perm Acc (5 seeds) & $24.27\%$ (MCC $0.03$) & $27.52 \pm 5.86\%$ ($0.10$) & $41.60 \pm 2.96\%$ ($0.29$) \\
+    OOD White Noise $>0.80$ Alarm & $100.0\%$ ($99.47\%$ conf) & $100.0\%$ ($99.99\%$ conf) & $100.0\%$ ($99.94\%$ conf) \\
     \bottomrule
   \end{tabularx}
-  \caption{Unified apples-to-apples ablation matrix (\texttt{mean $\pm$ std} across seeds \texttt{[42, 123, 999]}). Best in bold.}
+  \caption{Unified apples-to-apples ablation matrix (\texttt{mean $\pm$ std} across seeds \texttt{[42, 123, 999]}). Best direct-tensor result in bold.}
   \label{tab:ablations}
 \end{table}
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.95\textwidth, height=0.31\textheight, keepaspectratio]{figures/audit/phase3_ablation_robustness.png}
-  \caption{Unified robustness comparison across Frozen Legacy and Ablations A, B, and C covering raw-signal AWGN SNR degradation ($20 \rightarrow 0\,\text{dB}$), vertical frequency shifts, band occlusion drops, and gain-scaling invariance ($0.01\times \rightarrow 100\times$).}
+  \caption{Unified robustness comparison across Frozen Legacy, Ablation~A (Log-STFT + Phys Aug), and Ablation~B (Hilbert Env + Phys Aug) covering raw AWGN SNR decay ($20 \rightarrow 0\,\text{dB}$), vertical frequency shifts, band occlusion, and gain-scaling invariance ($0.01\times \rightarrow 100\times$).}
   \label{fig:ablationrob}
 \end{figure}
 
 \FloatBarrier
-\subsection{IMS Zero-Shot Failure Analysis Across All Variants}
-Across the $30$ evenly spaced IMS \texttt{1st\_test} snapshots ($2{,}156$ total files), raw physical \textbf{RMS} tracked degradation strongly and monotonically (Spearman $\rho = +0.8950$, $p = 2.53 \times 10^{-11}$ on Bearing~3; $\rho = +0.8318$, $p = 1.23 \times 10^{-8}$ on Bearing~4). In contrast, none of the four supervised CWRU CNNs delivered reliable fault classification or monotonic entropy sensitivity:
+\subsection{IMS Zero-Shot Failure Analysis Across All 3 Variants}
+Across the $30$ evenly spaced IMS \texttt{1st\_test} snapshots ($2{,}156$ total files), raw physical \textbf{RMS} tracked degradation strongly and monotonically (Spearman $\rho = +0.8950$, $p = 2.53 \times 10^{-11}$ on Bearing~3; $\rho = +0.8318$, $p = 1.23 \times 10^{-8}$ on Bearing~4). In contrast, none of the three supervised CWRU CNNs delivered reliable cross-machine diagnoses or monotonic entropy sensitivity:
 
 \begin{table}[!htbp]
   \centering
@@ -375,23 +387,22 @@ Across the $30$ evenly spaced IMS \texttt{1st\_test} snapshots ($2{,}156$ total 
     \textbf{Model} & \textbf{IMS Bearing 3 (\texttt{ch=4}, GT \texttt{inner}): Counts / Conf / $\rho_{\text{ent}}$} & \textbf{IMS Bearing 4 (\texttt{ch=6}, GT \texttt{ball}): Counts / Conf / $\rho_{\text{ent}}$} \\
     \midrule
     Frozen Legacy & $28$ \texttt{normal}, $2$ \texttt{outer} / $91.39\%$ / $\rho = -0.4225$ & $30$ \texttt{inner} / $99.30\%$ / $\rho = -0.6240$ \\
-    Ablation A (\texttt{seed 42}) & $29$ \texttt{inner}, $1$ \texttt{ball} ($30/30$ \texttt{s123}) / $98.00\%$ / $\rho = -0.2679$ & $25$ \texttt{inner}, $5$ \texttt{ball} / $88.50\%$ / $\rho = -0.0800$ \\
-    Ablation B (\texttt{seed 42}) & $24$ \texttt{inner}, $6$ \texttt{ball} / $91.85\%$ / $\rho = -0.2578$ & $17$ \texttt{ball}, $13$ \texttt{inner} ($5$--$19$ \texttt{ball}) / $72.66\%$ / $\rho = -0.1985$ \\
-    Ablation C (\texttt{seed 42}) & $30$ \texttt{ball} ($30/30$ all seeds) / $98.97\%$ / $\rho = -0.0418$ & $25$ \texttt{ball}, $5$ \texttt{normal} / $90.21\%$ / $\rho = +0.2923$ \\
+    Ablation A (\texttt{seed 42}) & $24$ \texttt{inner}, $6$ \texttt{ball} / $91.85\%$ / $\rho = -0.2578$ & $17$ \texttt{ball}, $13$ \texttt{inner} ($5$--$19$ \texttt{ball}) / $72.66\%$ / $\rho = -0.1985$ \\
+    Ablation B (\texttt{seed 42}) & $30$ \texttt{ball} ($30/30$ all seeds) / $98.97\%$ / $\rho = -0.0418$ & $25$ \texttt{ball}, $5$ \texttt{normal} / $90.21\%$ / $\rho = +0.2923$ \\
     \bottomrule
   \end{tabularx}
-  \caption{Zero-shot IMS diagnostic summary ($n=30$ snapshots across $2{,}156$ files). Even in healthy \texttt{EARLY} files (\texttt{2003.10.22}), Ablation~A fires \texttt{inner} at $>95\%$ confidence due to CWRU spectral priors.}
+  \caption{Zero-shot IMS diagnostic summary ($n=30$ snapshots across $2{,}156$ files). Even in healthy \texttt{EARLY} files (\texttt{2003.10.22}), Ablation~A fires \texttt{inner} at $>90\%$ confidence due to static CWRU spectral bias.}
   \label{tab:ims}
 \end{table}
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.95\textwidth, height=0.31\textheight, keepaspectratio]{figures/audit/phase3_ims_failure_behavior.png}
-  \caption{IMS Bearing~3 and Bearing~4 run-to-failure trajectories showing monotonic physical RMS growth ($\rho = +0.8950 / +0.8318$) contrasted against erratic, overconfident zero-shot CNN class assignments and flat/negative entropy slopes.}
+  \caption{IMS Bearing~3 and Bearing~4 run-to-failure trajectories contrasting bold physical raw RMS growth ($\rho = +0.8950 / +0.8318$, crimson) against erratic, overconfident zero-shot CNN class assignments and flat/negative entropy slopes.}
   \label{fig:imsbehav}
 \end{figure}
 
-\textbf{Honest Trade-Off Summary:} Ablation~A eliminated gain flips ($0/4$) and vertical-shift collapse ($96.30\%$) at $-99.44\%$ parameters, yet collapsed under raw noise ($0\,\text{dB}$ MCC $0.1599$). Ablation~B recovered $5\,\text{dB}$ noise resilience (MCC $0.8918$), at the cost of elevated clean seed variance (\texttt{seed 999} $79.49\%$, mean $92.88 \pm 9.47\%$). Ablation~C led under severe $0\,\text{dB}$ noise (MCC $0.5823$) because periodic modulation survives broadband noise, yet clean accuracy fell ($84.33\%$) where $3\,\text{HP}$ ball faults (\texttt{B007\_3}, \texttt{B021\_3}) exhibit near-Gaussian waveforms ($\text{kurtosis} = 2.997$), while both unmodulated $1{,}000\,\text{Hz}$ sines and dead \texttt{zeros(12000)} collapse to flat AC envelopes ($98.64\%$ false confidence).
+\textbf{Honest Trade-Off Summary:} Replacing Matplotlib PNGs and \texttt{Flatten(32768)} with unit-RMS direct \texttt{float32} tensors and \texttt{CompactGAPCNN} ($-99.44\%$ params) eliminated gain-scaling flips ($3/4 \rightarrow 0/4$, $L_1 = 0.0000$) and lifted worst vertical-shift accuracy ($38.46\% \rightarrow 85.19\%$). Under $5\,\text{dB}$ raw AWGN, \textbf{Ablation~A} retained strong spectral resilience ($0.8918$ MCC), though aggressive distortion elevated clean seed variance (\texttt{seed 999} $79.49\%$, mean $92.88 \pm 9.47\%$). Under severe $0\,\text{dB}$ noise, \textbf{Ablation~B} ($0$--$600\,\text{Hz}$ Hilbert envelope) led all variants ($0.5823 \pm 0.0350$ MCC) because periodic modulation survives broadband noise, yet clean accuracy dropped ($84.33 \pm 6.33\%$) where $3\,\text{HP}$ ball faults (\texttt{B007\_3}, \texttt{B021\_3}) exhibit near-Gaussian waveforms ($\text{kurtosis} = 2.997$), while both unmodulated $1{,}000\,\text{Hz}$ sines and dead \texttt{zeros(12000)} collapse to flat AC envelopes ($98.64\%$ false confidence).
 
 \FloatBarrier
 \needspace{6\baselineskip}
@@ -399,10 +410,10 @@ Across the $30$ evenly spaced IMS \texttt{1st\_test} snapshots ($2{,}156$ total 
 
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
   \item \textbf{Abandon Matplotlib PNG Rendering for Direct \texttt{float32} Tensors:} Replaced 8-bit PNG \texttt{pcolormesh} rendering with unit-RMS direct relative-dB \texttt{float32} tensors while logging raw RMS separately; eliminated auto-\texttt{clim} distortion and $3/4 \rightarrow 0/4$ gain-scaling flips ($L_1: 1.5261 \rightarrow 0.0000$).
-  \item \textbf{Retain Scarce Single-Rig Training Data ($21$ CWRU Files):} Kept the strict $21$-file CWRU split rather than masking low-data overfitting behind larger multi-machine datasets, preserving realistic industrial scarcity.
-  \item \textbf{Right-Size Capacity ($4.20\text{M} \rightarrow 23.7\text{k}$ Params via GAP + BatchNorm + Dropout):} Replaced \texttt{Flatten(32768)} $\rightarrow$ \texttt{Linear(128)} with \texttt{CompactGAPCNN} instead of deeper vision backbones (ResNet/ViT); lifted worst-shift accuracy ($38.46\% \rightarrow 96.30\%$) and worst-occlusion accuracy ($55.56\% \rightarrow 92.31\%$) with $100.00\%$ clean accuracy in Ablation~A.
-  \item \textbf{Treat Single-Rig Augmentation as a Bounded Robustness Probe:} Bounded gain jitter, $\pm 10\%$ speed-warp, AWGN, and SpecAugment to noise/shift stress probing rather than claiming cross-machine transfer over a $1.90\times$--$2.29\times$ bearing-kinematic shift and $+15$--$22\,\text{dB}$ noise-floor gap.
-  \item \textbf{Stop at Diagnostic Audit --- Portfolio Bridge to BEAM \& Hybrid Grey-Box:} Halted supervised adaptation after Ablation~C; directly motivates \textbf{Project~2 (\texttt{BEAM})}, an unsupervised statistical physics pipeline calibrated per asset, and guides \textbf{Project~3 (Hybrid Grey-Box)} combining signal-health/OOD gating, order-normalized envelopes, and lightweight ML.
+  \item \textbf{Retain Scarce Single-Rig Training Data ($21$ CWRU Files):} Kept the strict $21$-file CWRU split rather than masking low-data overfitting and synthetic EDM-slot bias behind larger multi-machine datasets, preserving realistic industrial scarcity.
+  \item \textbf{Right-Size Capacity ($4.20\text{M} \rightarrow 23.7\text{k}$ Params via GAP + BatchNorm + Dropout):} Replaced \texttt{Flatten(32768)} $\rightarrow$ \texttt{Linear(128)} with \texttt{CompactGAPCNN} instead of deeper vision backbones (ResNet/ViT); removed dense coordinate memorization and lifted worst-shift accuracy ($38.46\% \rightarrow 85.19\%$) and worst-occlusion accuracy ($55.56\% \rightarrow 68.09\%$).
+  \item \textbf{Standardize Physics-Aware Augmentation as Baseline \& Isolate Representations:} Treated raw gain jitter, $\pm 10\%$ speed-warp, $5$--$20\,\text{dB}$ AWGN, and SpecAugment as standard baseline hygiene across \textbf{Ablation~A} (Log-STFT) and \textbf{Ablation~B} (Hilbert Envelope) without claiming cross-machine transfer over a $1.90\times$--$2.29\times$ bearing-kinematic shift and $+15$--$22\,\text{dB}$ noise-floor gap.
+  \item \textbf{Stop at Diagnostic Audit --- Portfolio Bridge to BEAM \& Hybrid Grey-Box:} Halted supervised adaptation after Ablation~B; directly motivates \textbf{Project~2 (\texttt{BEAM})}, an unsupervised deterministic statistical-physics pipeline calibrated per asset, and guides \textbf{Project~3 (Hybrid Grey-Box)} combining signal-health/OOD gating, order-normalized envelopes, and lightweight ML.
 \end{enumerate}
 
 \needspace{6\baselineskip}
@@ -410,7 +421,7 @@ Across the $30$ evenly spaced IMS \texttt{1st\_test} snapshots ($2{,}156$ total 
 
 \subsection{Operational Plant-Reliability Hazards}
 \begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
-  \item \textbf{Closed-World Softmax Hazard:} Every tested classifier (\texttt{Legacy}, \texttt{A}, \texttt{B}, \texttt{C}) emitted \textbf{$100.0\%$ false alarms ($>0.80$ confidence)} on pure Gaussian white noise ($99.47\%$--$100.00\%$ mean confidence). Without an upstream signal-health gate and OOD reject option, sensor faults produce confident misdiagnoses.
+  \item \textbf{Closed-World Softmax Hazard:} Every tested classifier (\texttt{Frozen Legacy}, \texttt{Ablation~A}, \texttt{Ablation~B}) emitted \textbf{$100.0\%$ false alarms ($>0.80$ confidence)} on pure Gaussian white noise ($99.47\%$--$100.00\%$ mean confidence). Without an upstream signal-health gate and OOD reject option, sensor faults produce confident misdiagnoses.
   \item \textbf{Destroyed Physical Energy Calibration:} Relative-dB / unit-RMS normalization achieves gain invariance ($0/4$ flips) at the cost of rendering the classifier blind to absolute vibration severity ($0.001\,g$ vs.\ $10\,g$) unless raw RMS/kurtosis are tracked in parallel.
   \item \textbf{Overconfident Failure Under Shift:} Under $\pm 375$--$750\,\text{Hz}$ shifts, Legacy accuracy fell to $38.46\%$ while holding $92$--$94\%$ confidence ($\text{ECE} = 0.54$--$0.57$).
   \item \textbf{Zero Bearing-Physics Grounding:} Fixed-Hz STFT grids ignore shaft RPM and bearing geometry (\texttt{BPFO}, \texttt{BPFI}, \texttt{BSF}, \texttt{FTF}), failing across $1.90\times$--$2.29\times$ kinematic frequency shifts.
@@ -448,11 +459,14 @@ Across $N$ windows with ground truth $y_i \in \{0,1,2,3\}$, prediction $\hat{y}_
 \noindent{\small\textbf{Verified Reproduction Commands (PowerShell, Repository Root):}}
 {\footnotesize
 \begin{verbatim}
-python src/generate_dataset.py --manifest configs/cwru_split_manifest.json --clean-only
-python src/grayscale_convert.py --clean-only
+python src/generate_dataset.py --manifest configs/cwru_split_manifest.json
+python src/grayscale_convert.py
+python src/evaluate.py --test-dir datasets/processed_clean/dataset_gray/test
 python experiments/phase2_5_cnn_forensics.py
 python experiments/phase3_domain_shift.py
 python experiments/phase3_ablations.py
+python experiments/generate_audit_flow_diagram.py
+python experiments/ims_temporal_test.py
 streamlit run app/streamlit_app.py
 \end{verbatim}
 }
@@ -460,10 +474,10 @@ streamlit run app/streamlit_app.py
 \subsection{Project Workspace File Inventory}
 {\small\sloppy
 \begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
-  \item \textbf{Documentation \& Local Logs:} \texttt{README.md}, \texttt{docs/REPORT.md}, \texttt{docs/REPORT.tex}, \texttt{docs/REPORT.pdf}; gitignored local logs/rules in \texttt{others/} (\texttt{working.md}, \texttt{result.md}, \texttt{AGENTS.md}, \texttt{user.md}, \texttt{project\_workflow.md}).
+  \item \textbf{Audit Documentation \& Local Logs:} \texttt{README.md}, \texttt{docs/REPORT.md}, \texttt{docs/REPORT.tex}, \texttt{docs/REPORT.pdf}, and gitignored local logs/rules under \texttt{others/}.
   \item \textbf{Manifest \& Core Pipeline (\texttt{src/}, \texttt{configs/}, \texttt{app/}):} \texttt{configs/cwru\_split\_manifest.json}, \texttt{src/config.py}, \texttt{src/model.py}, \texttt{src/generate\_dataset.py}, \texttt{src/grayscale\_convert.py}, \texttt{src/dataloader.py}, \texttt{src/ims\_adapter.py}, \texttt{src/evaluate.py}, \texttt{src/inference.py}, \texttt{src/train.py}, \texttt{app/streamlit\_app.py}, \texttt{models/bearing\_cnn.pth}.
-  \item \textbf{Forensic \& Ablation Scripts (\texttt{experiments/}):} \texttt{phase2\_5\_cnn\_forensics.py}, \texttt{phase3\_domain\_shift.py}, \texttt{phase3\_ablations.py}, \texttt{ims\_temporal\_test.py}, \texttt{compare\_domains.py}, \texttt{generate\_medium\_test.py}, \texttt{generate\_hard\_test.py}, \texttt{test\_ims\_adapter.py}, \texttt{test.py}.
-  \item \textbf{Curated Tracked Audit Figures (\texttt{docs/figures/audit/}):} \texttt{phase2\_5\_internal\_mechanics.png}, \texttt{phase2\_5\_gradcam\_audit.png}, \texttt{phase2\_5\_shift\_occlusion.png}, \texttt{phase3\_domain\_shift.png}, \texttt{phase3\_ablation\_robustness.png}, \texttt{phase3\_ims\_failure\_behavior.png}.
+  \item \textbf{Forensic \& Ablation Scripts (\texttt{experiments/}):} \texttt{phase2\_5\_cnn\_forensics.py}, \texttt{phase3\_domain\_shift.py}, \texttt{phase3\_ablations.py}, \texttt{generate\_audit\_flow\_diagram.py}, \texttt{ims\_temporal\_test.py}, \texttt{compare\_domains.py}, \texttt{generate\_medium\_test.py}, \texttt{generate\_hard\_test.py}, \texttt{test\_ims\_adapter.py}, \texttt{test.py}.
+  \item \textbf{Curated Tracked Audit Figures (\texttt{docs/figures/audit/}):} \texttt{audit\_pipeline\_overview.png}, \texttt{phase2\_5\_internal\_mechanics.png}, \texttt{phase2\_5\_gradcam\_audit.png}, \texttt{phase2\_5\_shift\_occlusion.png}, \texttt{phase3\_domain\_shift.png}, \texttt{phase3\_ablation\_robustness.png}, \texttt{phase3\_ims\_failure\_behavior.png}.
 \end{itemize}
 }
 

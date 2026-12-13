@@ -360,25 +360,27 @@ def evaluate_single_model(
     device: torch.device,
 ) -> dict:
     """Run all 5 evaluation probes on one trained/loaded model."""
-    if variant_kind == "legacy":
+    if variant_kind == "frozen_legacy":
         def prep_fn(sig):
             return legacy_png_tensor(sig, legacy_transform)
         f_bins = 128
         top_is_high = True
         nyquist = 6000.0
         band_names = ["0-1.5 kHz", "1.5-3.0 kHz", "3.0-4.5 kHz", "4.5-6.0 kHz"]
-    elif variant_kind in ("A", "B"):
+    elif variant_kind == "ablation_a_log_stft_aug":
         prep_fn = stft_relative_db_tensor
         f_bins = 129
         top_is_high = False
         nyquist = 6000.0
         band_names = ["0-1.5 kHz", "1.5-3.0 kHz", "3.0-4.5 kHz", "4.5-6.0 kHz"]
-    else:
+    elif variant_kind == "ablation_b_hilbert_env_aug":
         prep_fn = envelope_relative_db_tensor
         f_bins = 52
         top_is_high = False
         nyquist = 600.0
         band_names = ["0-150 Hz", "150-300 Hz", "300-450 Hz", "450-600 Hz"]
+    else:
+        raise ValueError(f"Unknown variant_kind: {variant_kind}")
 
     y_test = np.array([it["label"] for it in test_items], dtype=np.int64)
     x_test = torch.stack([prep_fn(it["signal"]) for it in test_items], dim=0)
@@ -529,7 +531,7 @@ def evaluate_single_model(
     t_idx = np.arange(30)
     for bkey in ("bearing_3_ch4", "bearing_4_ch6"):
         recs = ims_signals[bkey]
-        if variant_kind == "legacy":
+        if variant_kind == "frozen_legacy":
             # Use exact src/ims_adapter.py output for Frozen Legacy
             x_ims = torch.stack([legacy_transform(generate_ims_spectrogram(r["path"], channel=r["channel"])) for r in recs], dim=0)
         else:
@@ -658,138 +660,154 @@ def plot_ablation_robustness(summary: dict, out_path: Path) -> None:
     fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(13, 9))
 
     models = [
-        ("Legacy CNN (PNG)", "legacy", "#555555", "o"),
-        ("Ablation A (Log-STFT GAP)", "A", "#2b5c8f", "s"),
-        ("Ablation B (+Phys Aug)", "B", "#38761d", "^"),
-        ("Ablation C (Hilbert Env)", "C", "#cc0000", "D"),
+        ("Frozen Legacy (PNG, 4.20M)", "frozen_legacy", "#4A4A4A", "o"),
+        ("Ablation A: Log-STFT + Phys Aug (23.7k)", "ablation_a_log_stft_aug", "#1B365D", "s"),
+        ("Ablation B: Hilbert Env + Phys Aug (23.7k)", "ablation_b_hilbert_env_aug", "#7C4718", "D"),
     ]
 
     # (a) Raw AWGN SNR MCC curve
     snrs = [20, 10, 5, 0]
     for label, key, col, mk in models:
-        if key == "legacy":
+        if key == "frozen_legacy":
             vals = [summary[key]["raw_snr"][str(s)]["mcc"] for s in snrs]
-            ax1.plot(snrs, vals, marker=mk, label=label, color=col)
+            ax1.plot(snrs, vals, marker=mk, linewidth=1.8, label=label, color=col)
         else:
             means = [summary[key]["aggregate"]["raw_snr"][str(s)]["mcc"]["mean"] for s in snrs]
             stds = [summary[key]["aggregate"]["raw_snr"][str(s)]["mcc"]["std"] for s in snrs]
-            ax1.errorbar(snrs, means, yerr=stds, marker=mk, capsize=3, label=label, color=col)
+            ax1.errorbar(snrs, means, yerr=stds, marker=mk, linewidth=1.8, capsize=3, label=label, color=col)
     ax1.invert_xaxis()
     ax1.set_xlabel("Raw Signal SNR (dB)")
     ax1.set_ylabel("MCC")
-    ax1.set_ylim(-0.1, 1.08)
+    ax1.set_ylim(-0.05, 1.08)
     ax1.set_title("(a) Raw-Signal AWGN Robustness (n=117)")
-    ax1.grid(True, alpha=0.3)
+    ax1.grid(True, color="#4A4A4A", alpha=0.2)
     ax1.legend(fontsize=8)
 
     # (b) Vertical Shift Accuracy decay curve
     shifts = [-16, -8, -4, 0, 4, 8, 16]
     for label, key, col, mk in models:
-        if key == "legacy":
+        if key == "frozen_legacy":
             vals = [summary[key]["vertical_shift"][str(s)]["accuracy_pct"] for s in shifts]
-            ax2.plot(shifts, vals, marker=mk, label=label, color=col)
+            ax2.plot(shifts, vals, marker=mk, linewidth=1.8, label=label, color=col)
         else:
             means = [summary[key]["aggregate"]["vertical_shift"][str(s)]["accuracy_pct"]["mean"] for s in shifts]
             stds = [summary[key]["aggregate"]["vertical_shift"][str(s)]["accuracy_pct"]["std"] for s in shifts]
-            ax2.errorbar(shifts, means, yerr=stds, marker=mk, capsize=3, label=label, color=col)
+            ax2.errorbar(shifts, means, yerr=stds, marker=mk, linewidth=1.8, capsize=3, label=label, color=col)
     ax2.set_xticks(shifts)
     ax2.set_xlabel("Proportional Vertical Shift (128-bin ref px)")
     ax2.set_ylabel("Accuracy (%)")
-    ax2.set_ylim(0, 108)
+    ax2.set_ylim(0, 110)
     ax2.set_title("(b) Vertical Frequency-Shift Stress")
-    ax2.grid(True, alpha=0.3)
+    ax2.grid(True, color="#4A4A4A", alpha=0.2)
     ax2.legend(fontsize=8)
 
     # (c) Worst Band Occlusion Accuracy
-    labels_short = ["Legacy", "Abl A", "Abl B", "Abl C"]
+    labels_short = ["Frozen Legacy", "Abl A (Log-STFT)", "Abl B (Hilbert Env)"]
     occ_vals = [
-        summary["legacy"]["worst_occlusion"]["accuracy_pct"],
-        summary["A"]["aggregate"]["worst_occlusion"]["accuracy_pct"]["mean"],
-        summary["B"]["aggregate"]["worst_occlusion"]["accuracy_pct"]["mean"],
-        summary["C"]["aggregate"]["worst_occlusion"]["accuracy_pct"]["mean"],
+        summary["frozen_legacy"]["worst_occlusion"]["accuracy_pct"],
+        summary["ablation_a_log_stft_aug"]["aggregate"]["worst_occlusion"]["accuracy_pct"]["mean"],
+        summary["ablation_b_hilbert_env_aug"]["aggregate"]["worst_occlusion"]["accuracy_pct"]["mean"],
     ]
     occ_errs = [
         0.0,
-        summary["A"]["aggregate"]["worst_occlusion"]["accuracy_pct"]["std"],
-        summary["B"]["aggregate"]["worst_occlusion"]["accuracy_pct"]["std"],
-        summary["C"]["aggregate"]["worst_occlusion"]["accuracy_pct"]["std"],
+        summary["ablation_a_log_stft_aug"]["aggregate"]["worst_occlusion"]["accuracy_pct"]["std"],
+        summary["ablation_b_hilbert_env_aug"]["aggregate"]["worst_occlusion"]["accuracy_pct"]["std"],
     ]
-    bars = ax3.bar(labels_short, occ_vals, yerr=occ_errs, capsize=4, color=[m[2] for m in models])
+    bar_fills = ["#F4F4F4", "#EEF3F8", "#FBF5EE"]
+    bar_edges = [m[2] for m in models]
+    bars = ax3.bar(
+        labels_short,
+        occ_vals,
+        yerr=occ_errs,
+        capsize=4,
+        color=bar_fills,
+        edgecolor=bar_edges,
+        linewidth=1.8,
+        ecolor="#4A4A4A",
+    )
     ax3.set_ylim(0, 112)
     ax3.set_ylabel("Worst-Band Accuracy (%)")
     ax3.set_title("(c) Worst-Case Frequency-Band Occlusion")
-    for b, v in zip(bars, occ_vals):
-        ax3.text(b.get_x() + b.get_width() / 2.0, v + 2.0, f"{v:.1f}%", ha="center", fontsize=9)
+    ax3.grid(True, axis="y", color="#4A4A4A", alpha=0.2)
+    for b, v, err in zip(bars, occ_vals, occ_errs):
+        ax3.text(b.get_x() + b.get_width() / 2.0, v + err + 2.2, f"{v:.1f}%", ha="center", fontsize=9, fontweight="bold")
 
     # (d) Gain-Scaling Softmax L1 Diff (0.01x vs 100x)
     l1_vals = [
-        summary["legacy"]["gain_scaling"]["mean_l1_diff"],
-        summary["A"]["aggregate"]["gain_scaling"]["mean_l1_diff"]["mean"],
-        summary["B"]["aggregate"]["gain_scaling"]["mean_l1_diff"]["mean"],
-        summary["C"]["aggregate"]["gain_scaling"]["mean_l1_diff"]["mean"],
+        summary["frozen_legacy"]["gain_scaling"]["mean_l1_diff"],
+        summary["ablation_a_log_stft_aug"]["aggregate"]["gain_scaling"]["mean_l1_diff"]["mean"],
+        summary["ablation_b_hilbert_env_aug"]["aggregate"]["gain_scaling"]["mean_l1_diff"]["mean"],
     ]
-    bars4 = ax4.bar(labels_short, l1_vals, color=[m[2] for m in models])
+    l1_fills = ["#FDF2F2" if v > 0.0 else "#EEF3F8" for v in l1_vals]
+    l1_edges = ["#8B1E1E" if v > 0.0 else ec for v, ec in zip(l1_vals, bar_edges)]
+    bars4 = ax4.bar(labels_short, l1_vals, color=l1_fills, edgecolor=l1_edges, linewidth=1.8)
     ax4.set_ylabel("Mean Softmax L1 Diff (0.01x vs 100x)")
     ax4.set_title("(d) Gain-Scaling Instability (Lower = Invariant)")
-    ax4.set_ylim(0, max(max(l1_vals) * 1.2, 0.2))
+    ax4.set_ylim(0, max(max(l1_vals) * 1.2, 0.25))
+    ax4.grid(True, axis="y", color="#4A4A4A", alpha=0.2)
     for b, v in zip(bars4, l1_vals):
-        ax4.text(b.get_x() + b.get_width() / 2.0, v + 0.03, f"{v:.4f}", ha="center", fontsize=9)
+        ax4.text(b.get_x() + b.get_width() / 2.0, v + 0.03, f"{v:.4f}", ha="center", fontsize=9, fontweight="bold")
 
     fig.tight_layout()
-    fig.savefig(out_path, dpi=200, bbox_inches="tight")
+    fig.savefig(out_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
 
 
 def plot_ims_failure_behavior(summary: dict, ims_signals: dict, out_path: Path) -> None:
-    fig, axes = plt.subplots(2, 2, figsize=(14, 8))
+    fig, axes = plt.subplots(2, 2, figsize=(14, 8.2))
     t_idx = np.arange(30)
 
-    for col_idx, (bkey, title_prefix) in enumerate([
-        ("bearing_3_ch4", "IMS Bearing 3 (ch=4, GT inner)"),
-        ("bearing_4_ch6", "IMS Bearing 4 (ch=6, GT ball)"),
+    for col_idx, (bkey, gt_idx, title_prefix) in enumerate([
+        ("bearing_3_ch4", 1, "IMS Bearing 3 (ch=4, GT inner)"),
+        ("bearing_4_ch6", 0, "IMS Bearing 4 (ch=6, GT ball)"),
     ]):
         rms_vals = [r["raw_rms"] for r in ims_signals[bkey]]
         ax_top = axes[0, col_idx]
-        ax_top.plot(t_idx, rms_vals, color="black", linewidth=2, marker="o", markersize=3, label="Raw RMS (g)")
-        ax_top.set_ylabel("Raw RMS (g)", color="black")
-        ax_top.set_title(f"{title_prefix}: Raw RMS vs Model Entropy")
+        ax_top.plot(
+            t_idx, rms_vals, color="#8B1E1E", linewidth=2.5, marker="o", markersize=3.8,
+            label="Physical Raw RMS (g)", zorder=5,
+        )
+        ax_top.set_ylabel("Raw RMS (g)", color="#8B1E1E", fontweight="bold")
+        ax_top.tick_params(axis="y", colors="#8B1E1E")
+        ax_top.set_title(f"{title_prefix}: Physical Raw RMS vs. Softmax Entropy", fontweight="bold")
+        ax_top.grid(True, color="#4A4A4A", alpha=0.2)
         ax_top_r = ax_top.twinx()
 
         for label, key, col, ls in [
-            ("Legacy", "legacy", "#555555", "--"),
-            ("Abl A (seed 42)", "A", "#2b5c8f", "-"),
-            ("Abl B (seed 42)", "B", "#38761d", "-."),
-            ("Abl C (seed 42)", "C", "#cc0000", ":"),
+            ("Frozen Legacy", "frozen_legacy", "#4A4A4A", "--"),
+            ("Abl A (Log-STFT+Aug, s42)", "ablation_a_log_stft_aug", "#1B365D", "-"),
+            ("Abl B (Hilbert Env+Aug, s42)", "ablation_b_hilbert_env_aug", "#7C4718", "-."),
         ]:
-            src_dict = summary[key]["ims"] if key == "legacy" else summary[key]["seed_runs"][0]["ims"]
+            src_dict = summary[key]["ims"] if key == "frozen_legacy" else summary[key]["seed_runs"][0]["ims"]
             ent = src_dict[bkey]["per_step_entropy"]
-            ax_top_r.plot(t_idx, ent, linestyle=ls, color=col, alpha=0.85, label=f"{label} Entropy")
-        ax_top_r.set_ylabel("Shannon Entropy (nats)")
+            ax_top_r.plot(t_idx, ent, linestyle=ls, linewidth=1.4, color=col, alpha=0.85, label=f"{label} Entropy")
+        ax_top_r.set_ylabel("Shannon Entropy (nats)", color="#4A4A4A")
         l1, lb1 = ax_top.get_legend_handles_labels()
         l2, lb2 = ax_top_r.get_legend_handles_labels()
-        ax_top.legend(l1 + l2, lb1 + lb2, fontsize=7, loc="upper left")
+        ax_top.legend(l1 + l2, lb1 + lb2, fontsize=7.5, loc="upper left", framealpha=0.92)
 
         ax_bot = axes[1, col_idx]
-        offsets = {"legacy": 0.12, "A": 0.04, "B": -0.04, "C": -0.12}
+        ax_bot.axhline(gt_idx, color="#8B1E1E", linestyle="--", linewidth=1.3, alpha=0.8, label=f"Ground Truth ({CLASS_NAMES[gt_idx]})")
+        offsets = {"frozen_legacy": 0.11, "ablation_a_log_stft_aug": 0.0, "ablation_b_hilbert_env_aug": -0.11}
         for label, key, col, mk in [
-            ("Legacy", "legacy", "#555555", "o"),
-            ("Abl A (seed 42)", "A", "#2b5c8f", "s"),
-            ("Abl B (seed 42)", "B", "#38761d", "^"),
-            ("Abl C (seed 42)", "C", "#cc0000", "D"),
+            ("Frozen Legacy", "frozen_legacy", "#4A4A4A", "o"),
+            ("Abl A (Log-STFT+Aug, s42)", "ablation_a_log_stft_aug", "#1B365D", "s"),
+            ("Abl B (Hilbert Env+Aug, s42)", "ablation_b_hilbert_env_aug", "#7C4718", "D"),
         ]:
-            src_dict = summary[key]["ims"] if key == "legacy" else summary[key]["seed_runs"][0]["ims"]
+            src_dict = summary[key]["ims"] if key == "frozen_legacy" else summary[key]["seed_runs"][0]["ims"]
             preds = np.array(src_dict[bkey]["per_step_pred_idx"], dtype=float) + offsets[key]
-            ax_bot.plot(t_idx, preds, marker=mk, markersize=4, linestyle="none", color=col, label=label)
+            ax_bot.plot(t_idx, preds, marker=mk, markersize=4.5, linestyle="none", color=col, label=label)
         ax_bot.set_yticks([0, 1, 2, 3])
         ax_bot.set_yticklabels(CLASS_NAMES)
+        ax_bot.set_ylim(-0.45, 3.45)
         ax_bot.set_xlabel("IMS Timeline Sample (0=Oct 22 .. 29=Nov 25)")
         ax_bot.set_ylabel("Predicted Class")
-        ax_bot.set_title(f"{title_prefix}: Zero-Shot Predicted Class Trajectory")
-        ax_bot.grid(True, alpha=0.3)
-        ax_bot.legend(fontsize=7, loc="best")
+        ax_bot.set_title(f"{title_prefix}: Zero-Shot Predicted Class Trajectory", fontweight="bold")
+        ax_bot.grid(True, color="#4A4A4A", alpha=0.2)
+        ax_bot.legend(fontsize=7.5, loc="best", framealpha=0.92)
 
     fig.tight_layout()
-    fig.savefig(out_path, dpi=200, bbox_inches="tight")
+    fig.savefig(out_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -835,14 +853,13 @@ def main():
     legacy_model.eval()
     legacy_params = sum(p.numel() for p in legacy_model.parameters())
     print("Evaluating Frozen Legacy CNN...")
-    legacy_res = evaluate_single_model(legacy_model, "legacy", test_items, legacy_transform, ims_signals, device)
+    legacy_res = evaluate_single_model(legacy_model, "frozen_legacy", test_items, legacy_transform, ims_signals, device)
     legacy_res["param_count"] = legacy_params
 
-    # 2. Ablations A, B, C across 3 seeds [42, 123, 999]
+    # 2. Strictly 2 direct-tensor ablations across 3 seeds [42, 123, 999]
     configs = [
-        ("A", "Direct float32 Log-STFT + Compact GAP-CNN (No Aug)", stft_relative_db_tensor, False),
-        ("B", "Direct float32 Log-STFT + Compact GAP-CNN + Physics Aug", stft_relative_db_tensor, True),
-        ("C", "Hilbert Envelope-STFT (0-600 Hz) + Compact GAP-CNN + Physics Aug", envelope_relative_db_tensor, True),
+        ("ablation_a_log_stft_aug", "Direct float32 Log-STFT + Physics Aug + Compact GAP-CNN", stft_relative_db_tensor, True),
+        ("ablation_b_hilbert_env_aug", "Direct float32 Hilbert Envelope (0-600 Hz) + Physics Aug + Compact GAP-CNN", envelope_relative_db_tensor, True),
     ]
 
     summary = {
@@ -858,15 +875,15 @@ def main():
             "train_windows": len(train_items),
             "test_windows": len(test_items),
         },
-        "legacy": legacy_res,
+        "frozen_legacy": legacy_res,
     }
 
     for key, desc, repr_fn, use_aug in configs:
-        print(f"\n=== Running Ablation {key}: {desc} ===")
+        print(f"\n=== Running {key}: {desc} ===")
         seed_runs = []
         param_count = None
         for sd in TRAIN_SEEDS:
-            ckpt_p = ckpt_dir / f"ablation_{key}_seed{sd}.pth"
+            ckpt_p = ckpt_dir / f"{key}_seed{sd}.pth"
             model, pcount, floss = train_one_model(train_items, repr_fn, use_aug, sd, ckpt_p, device)
             param_count = pcount
             print(f"  Seed {sd}: params={pcount}, final_loss={floss:.4f}")
@@ -886,9 +903,10 @@ def main():
             "seed_runs": seed_runs,
         }
         print(
-            f"  Ablation {key} summary: params={param_count} (-{reduction_pct}%), "
+            f"  {key} summary: params={param_count} (-{reduction_pct}%), "
             f"clean_acc={agg['clean_117']['accuracy_pct']['mean']:.2f}+/-{agg['clean_117']['accuracy_pct']['std']:.2f}%, "
             f"gain_flips={agg['gain_scaling']['flip_count']['mean']}, "
+            f"snr5_mcc={agg['raw_snr']['5']['mcc']['mean']:.3f}, "
             f"snr0_mcc={agg['raw_snr']['0']['mcc']['mean']:.3f}, "
             f"worst_occ_acc={agg['worst_occlusion']['accuracy_pct']['mean']:.2f}%, "
             f"worst_shift_acc={agg['worst_shift']['accuracy_pct']['mean']:.2f}%"
